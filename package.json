@@ -32,6 +32,7 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
+    "verify:toolchain": "node scripts/verify-toolchain.mjs",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "yarn build",
     "generate": "tsx cli/proto.ts generate",
@@ -46,7 +47,7 @@
     "sync": "yarn sync:slugs && yarn sync:acronyms && yarn sync:providers && yarn sync:format-mappings && yarn sync:place-archetypes",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "check": "node scripts/check-vendor-neutral.mjs && yarn build && yarn typecheck && yarn test",
+    "check": "yarn verify:toolchain && node scripts/check-vendor-neutral.mjs && yarn build && yarn typecheck && yarn test",
     "viz": "vite --config viz/vite.config.ts"
   },
   "dependencies": {
