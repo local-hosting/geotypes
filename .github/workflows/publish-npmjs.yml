@@ -1,0 +1,50 @@
+name: Publish npmjs.com
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: geotypes-publish-npmjs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish @local-hosting/geotypes to npmjs
+    runs-on: ubuntu-latest
+    env:
+      TOOLCHAIN_NODE: "26"
+      TOOLCHAIN_YARN: "4.18.1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@${{ env.TOOLCHAIN_YARN }} --activate
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.TOOLCHAIN_NODE }}
+          registry-url: https://registry.npmjs.org
+
+      - name: Upgrade npm for Trusted Publishing
+        run: npm install -g npm@latest
+
+      - uses: westlane/foothold/.github/actions/install@0174854
+        with:
+          immutable: 'true'
+
+      - name: Check
+        run: yarn check
+
+      - name: Publish to npmjs.com
+        run: bash scripts/publish-npmjs.sh

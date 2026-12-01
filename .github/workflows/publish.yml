@@ -13,6 +13,8 @@ permissions:
 jobs:
   npm:
     runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,12 +22,9 @@ jobs:
           node-version: '26'
           registry-url: https://npm.pkg.github.com
       - run: corepack enable && corepack prepare yarn@4.18.1 --activate
-      - name: npm auth for Yarn
-        run: |
-          printf '@local-hosting:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" >> .npmrc
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.TF_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
-      - run: yarn install --immutable
+      - uses: westlane/foothold/.github/actions/install@0174854
+        with:
+          immutable: 'true'
       - run: yarn build
       - name: Publish to GitHub Packages
         run: |
@@ -41,6 +40,3 @@ jobs:
             exit 0
           fi
           exit "$code"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.TF_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.TF_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
