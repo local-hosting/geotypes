@@ -39,7 +39,7 @@ jobs:
       - name: Upgrade npm for Trusted Publishing
         run: npm install -g npm@latest
 
-      - uses: westlane/foothold/.github/actions/install@39aa8fd96c04832f395d669f08c8538465146ec1
+      - uses: westlane/foothold/.github/actions/install@0c72689f0e0fe539945313bb986140253d701297
         with:
           immutable: 'true'
 
