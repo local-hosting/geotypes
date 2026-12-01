@@ -67,12 +67,12 @@
     "@types/node": "^24.10.1",
     "axios": "^1.12.2",
     "commander": "^14.0.0",
+    "foothold": "0.0.5",
     "nanoid": "^5.1.6",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",
     "vite": "^8.3.8",
-    "vitest": "^5.1.1",
-    "foothold": "0.0.5"
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": ">=26.0.0"
