@@ -1,5 +1,5 @@
 #!/usr/bin/env node --import tsx
-/** Regenerate data/maki-by-slug.yml and src/generated/maki-icons.ts */
+/** Regenerate data/maki-by-slug.yml and src/places/generated/maki-icons.ts */
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -10,7 +10,7 @@ import { loadFeatureCatalog } from './feature-catalog.ts';
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const namesPath = path.join(pkgRoot, 'data', 'maki-icon-names.txt');
 const yamlPath = path.join(pkgRoot, 'data', 'maki-by-slug.yml');
-const outPath = path.join(pkgRoot, 'src', 'generated', 'maki-icons.ts');
+const outPath = path.join(pkgRoot, 'src', 'places', 'generated', 'maki-icons.ts');
 
 /** Slugs whose Maki icon is not the hyphenated slug. */
 const ALIAS: Record<string, string> = {

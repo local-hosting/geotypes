@@ -1,5 +1,5 @@
 #!/usr/bin/env node --import tsx
-/** Regenerate src/slugs.ts from data/venue and data/resource feature catalogs. */
+/** Regenerate src/places/slugs.ts from data/venue and data/resource feature catalogs. */
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -17,7 +17,7 @@ function main(): void {
   }
 
   const slugs = [...names].sort();
-  const out = path.join(pkgRoot, 'src', 'slugs.ts');
+  const out = path.join(pkgRoot, 'src', 'places', 'slugs.ts');
   const lines = [
     '/**',
     ' * Geotypes POI slugs — synced from data/venue/features.yml and data/resource/features.yml (`name`).',

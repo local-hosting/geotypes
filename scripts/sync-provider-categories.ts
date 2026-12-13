@@ -1,5 +1,5 @@
 #!/usr/bin/env node --import tsx
-/** Regenerate src/generated/provider-categories.ts */
+/** Regenerate src/places/generated/provider-categories.ts */
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -11,7 +11,7 @@ import { loadFeatureCatalog } from './feature-catalog.ts';
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const schemaOrgPath = path.join(pkgRoot, 'data', 'schema-org-by-slug.yml');
 const categoryDir = path.join(pkgRoot, 'data', 'category');
-const outPath = path.join(pkgRoot, 'src', 'generated', 'provider-categories.ts');
+const outPath = path.join(pkgRoot, 'src', 'places', 'generated', 'provider-categories.ts');
 
 const SCHEMA_ORG_TYPE_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
 

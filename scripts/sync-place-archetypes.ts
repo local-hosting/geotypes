@@ -1,5 +1,5 @@
 #!/usr/bin/env node --import tsx
-/** Regenerate src/generated/place-archetype-data.ts from YAML sources. */
+/** Regenerate src/places/generated/place-archetype-data.ts from YAML sources. */
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -14,12 +14,12 @@ import {
   assertPlacePolygonExtent,
   assertPlaceVertical,
   PLACE_ARCHETYPES,
-} from '../src/place-archetype-assert.js';
+} from '../src/places/place-archetype-assert.js';
 import {
   archetypeForAxes,
   resolvePlaceAxes,
   resolvePlaceDecorations,
-} from '../src/place-archetype-resolve.js';
+} from '../src/places/place-archetype-resolve.js';
 import type {
   GeotypeAssetMeta,
   GeotypeKind,
@@ -28,13 +28,13 @@ import type {
   PlaceCategoryDefaults,
   PlaceLayerKind,
   PlaceSlugOverride,
-} from '../src/types/place-layout.js';
+} from '../src/places/types/place-layout.js';
 import { loadFeatureCatalog } from './feature-catalog.ts';
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rulesPath = path.join(pkgRoot, 'data', 'place-archetype-rules.yml');
 const categoryDir = path.join(pkgRoot, 'data', 'category');
-const generatedDir = path.join(pkgRoot, 'src', 'generated');
+const generatedDir = path.join(pkgRoot, 'src', 'places', 'generated');
 const outPath = path.join(generatedDir, 'place-archetype-data.ts');
 
 type FeatureRow = {

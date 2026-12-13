@@ -4,9 +4,9 @@ import {
   buildGeotypeTaxonomyDiagramArtboards,
   categoryLabelFromId,
   placeLabelFromSlug,
-} from '../src/taxonomy-diagram.js';
-import { GEOTYPE_ASSET_SLUGS } from '../src/generated/place-archetype-data.js';
-import { GEOTYPE_SLUGS } from '../src/slugs.js';
+} from '../src/places/taxonomy-diagram.js';
+import { GEOTYPE_ASSET_SLUGS } from '../src/places/generated/place-archetype-data.js';
+import { GEOTYPE_SLUGS } from '../src/places/slugs.js';
 
 describe('geotype taxonomy diagram', () => {
   it('formats category ids for labels', () => {

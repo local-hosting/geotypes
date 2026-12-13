@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import {
   GEOTYPE_LAYOUT_META_BY_SLUG,
   PLACE_ARCHETYPE_CONFIG,
-} from '../src/generated/place-archetype-data.js';
+} from '../src/places/generated/place-archetype-data.js';
 import {
   archetypeForAxes,
   PLACE_ARCHETYPE_AXES,
   resolvePlaceArchetype,
   resolvePlaceAxes,
   resolvePlaceDecorations,
-} from '../src/place-archetype-resolve.js';
-import { resolvePlaceArchetypeForSlug } from '../src/place-archetype.js';
+} from '../src/places/place-archetype-resolve.js';
+import { resolvePlaceArchetypeForSlug } from '../src/places/place-archetype.js';
 
 describe('resolvePlaceArchetype (map-first)', () => {
   it('maps linestrings to linear', () => {

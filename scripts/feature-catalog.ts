@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import yaml from 'js-yaml';
 
-import type { GeotypeKind } from '../src/types/place-layout.ts';
+import type { GeotypeKind } from '../src/places/types/place-layout.ts';
 
 export const GEOTYPE_KINDS = ['venue', 'resource'] as const satisfies readonly GeotypeKind[];
 

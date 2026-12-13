@@ -283,9 +283,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@local-hosting/geotypes@workspace:.":
+"@local-hosting/trailmark-demo@workspace:demo":
   version: 0.0.0-use.local
-  resolution: "@local-hosting/geotypes@workspace:."
+  resolution: "@local-hosting/trailmark-demo@workspace:demo"
+  dependencies:
+    vite: "npm:^8.3.8"
+  languageName: unknown
+  linkType: soft
+
+"@local-hosting/trailmark@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "@local-hosting/trailmark@workspace:."
   dependencies:
     "@bufbuild/protobuf": "npm:^2.6.0"
     "@bufbuild/protoc-gen-es": "npm:^2.6.0"

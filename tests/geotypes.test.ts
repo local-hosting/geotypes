@@ -7,9 +7,9 @@ import {
   isKnownGeotypeSlug,
   normalizeGeotypeSlug,
   partitionFeaturesByGeotype,
-} from '../src/index.js';
+} from '../src/places/index.js';
 
-describe('@local-hosting/geotypes', () => {
+describe('@local-hosting/trailmark/places', () => {
   it('exports synced taxonomy slugs', () => {
     expect(GEOTYPE_SLUGS.length).toBeGreaterThan(200);
     expect(isKnownGeotypeSlug('electronics_store')).toBe(true);
