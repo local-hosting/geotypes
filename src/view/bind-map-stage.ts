@@ -1,3 +1,4 @@
+import { geotypeForStop } from '../../../waystone/src/core/utils/logistics/stop-geotype.ts';
 import type { TrailmarkBrowserSession, TrailmarkBrowserState } from '../types/browser-session.ts';
 import { publishPlayback } from './url-events.ts';
 
@@ -125,7 +126,7 @@ function paintRoute(host: WayMap, state: TrailmarkBrowserState, previous: string
   return paintLine(host, state, previous, existing);
 }
 
-/** One coordinate is a place. A route starts when a second stop appears. */
+/** One coordinate is a marker. A route starts when a second stop appears. */
 function paintPlace(
   host: WayMap,
   state: TrailmarkBrowserState,
@@ -135,16 +136,16 @@ function paintPlace(
   const next = routeKey(state);
   const point = state.route?.points[0];
   if (!point) return previous;
-  const place = existing instanceof HTMLElement && existing.tagName === 'WS-POINT'
+  const place = existing instanceof HTMLElement && existing.tagName === 'WS-MARKER'
     ? existing
-    : document.createElement('ws-point');
+    : document.createElement('ws-marker');
   if (existing && existing !== place) existing.remove();
   if (next !== previous) {
     place.id = 'trailmark-route';
     place.setAttribute('lng', String(point[0]));
     place.setAttribute('lat', String(point[1]));
     place.setAttribute('color', state.route?.color ?? '');
-    place.setAttribute('size', '10');
+    place.setAttribute('icon', geotypeForStop(0, 1).maki);
     if (!place.isConnected) host.append(place);
   }
   return next;
