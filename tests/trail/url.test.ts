@@ -14,13 +14,13 @@ describe('map:// urls', () => {
     const token = url.slice('map://ny.us/'.length);
     expect(token.length).toBeGreaterThan(0);
     expect(token.includes('/')).toBe(false);
-    expect(url.includes('wsr')).toBe(false);
+    expect(url.includes('trail')).toBe(false);
     expect(decodeTrail(url)).toEqual(decodeTrail(code));
     expect(decodeTrail(`map://us/ny/${token}`)).toEqual(decodeTrail(code));
     expect(decodeTrail(`map://replay/${code}`)).toEqual(decodeTrail(code));
     expect(() => decodeTrail(`map://ks.us/${token}`)).toThrow(INVALID);
     expect(() => decodeTrail(`map://832a11/${token}`)).toThrow(INVALID);
-    expect(() => decodeTrail('map://other/wsr2.abc')).toThrow(INVALID);
+    expect(() => decodeTrail('map://other/trail1.abc')).toThrow(INVALID);
   });
 
   it('opens every scoped map:// url it writes', () => {
