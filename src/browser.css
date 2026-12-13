@@ -1,0 +1,242 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% 80%, #b7d7a8 0 70px, transparent 72px),
+    radial-gradient(circle at 88% 18%, #f6d48a 0 54px, transparent 56px),
+    linear-gradient(#f4efe4, #e7f2df);
+  color: #1c1917;
+  font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.desk {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 28px 16px;
+}
+
+.browser {
+  width: min(960px, 100%);
+  height: min(680px, calc(100vh - 56px));
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  border: 3px solid #1c1917;
+  border-radius: 22px;
+  background: #fffdf8;
+  box-shadow: 8px 10px 0 #1c1917;
+  overflow: hidden;
+}
+
+.chrome {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 46px;
+  padding: 8px 12px 0;
+  background: #f3e6c8;
+  border-bottom: 3px solid #1c1917;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.dots span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #1c1917;
+  border-radius: 50%;
+  background: #f07167;
+}
+
+.dots span:nth-child(2) { background: #f2c14e; }
+.dots span:nth-child(3) { background: #7dce82; }
+
+.tab {
+  padding: 6px 16px 8px;
+  border: 3px solid #1c1917;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: #fffdf8;
+  font-weight: 700;
+}
+
+.urlbar {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 12px 0;
+  padding: 4px 4px 4px 8px;
+  border: 3px solid #1c1917;
+  border-radius: 999px;
+  background: #e7e5e4;
+}
+
+.favicon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+
+.favicon svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.url {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: #1c1917;
+  font: 13px/32px ui-monospace, SFMono-Regular, Menlo, monospace;
+  outline: none;
+}
+
+.codec {
+  display: flex;
+  height: 32px;
+}
+
+.urlbar button {
+  height: 32px;
+  padding: 0 14px;
+  border: 2px solid #1c1917;
+  border-radius: 999px;
+  background: #1c1917;
+  color: #fffdf8;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.urlbar .codec button {
+  padding: 0 10px;
+  border-radius: 0;
+  background: #fffdf8;
+  color: #1c1917;
+  font-size: 12px;
+}
+
+.urlbar .codec button:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.urlbar .codec button:last-child {
+  margin-left: -2px;
+  border-radius: 0 999px 999px 0;
+}
+
+.urlbar .codec button[aria-pressed="true"] {
+  background: #1c1917;
+  color: #fffdf8;
+}
+
+.urlbar .codec button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#trailmark-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  background: #fffdf8;
+  color: #1c1917;
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+#trailmark-copy svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+#trailmark-copy .check {
+  display: none;
+}
+
+#trailmark-copy.is-copied {
+  background: #d9f5d0;
+}
+
+#trailmark-copy.is-copied .clip {
+  display: none;
+}
+
+#trailmark-copy.is-copied .check {
+  display: block;
+}
+
+#trailmark-go {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  padding: 0;
+}
+
+#trailmark-go .go-progress {
+  display: none;
+  width: 22px;
+  height: 22px;
+}
+
+#trailmark-go .go-track path,
+#trailmark-go .go-value path {
+  fill: none;
+  stroke-width: 3;
+}
+
+#trailmark-go .go-track path {
+  stroke: rgb(255 253 248 / 0.35);
+}
+
+#trailmark-go .go-value path {
+  stroke: #fffdf8;
+  stroke-linecap: round;
+}
+
+#trailmark-go.is-playing .go-label {
+  display: none;
+}
+
+#trailmark-go.is-playing .go-progress {
+  display: block;
+}
+
+.status {
+  min-height: 18px;
+  margin: 6px 18px 0;
+  color: #57534e;
+  font: 11px/18px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page {
+  margin: 10px;
+  border: 3px solid #1c1917;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #d7e4ef;
+}
+
+#trailmark-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
