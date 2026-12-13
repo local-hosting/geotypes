@@ -17,6 +17,7 @@ node_modules
 .DS_Store
 dist
 dist-ssr
+.vite
 coverage
 *.local
 _secrets.yml

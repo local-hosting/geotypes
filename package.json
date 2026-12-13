@@ -5,6 +5,9 @@
   "description": "Geolocation reference: place taxonomy (geotypes) and the map:// wire format",
   "license": "MPL-2.0",
   "type": "module",
+  "workspaces": [
+    "demo"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/local-hosting/trailmark.git"
@@ -48,7 +51,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "check": "yarn verify:toolchain && node scripts/check-vendor-neutral.mjs && yarn build && yarn typecheck && yarn test",
-    "viz": "vite --config viz/vite.config.ts"
+    "viz": "vite --config viz/vite.config.ts",
+    "demo": "yarn workspace @local-hosting/trailmark-demo dev",
+    "check:demo": "yarn workspace @local-hosting/trailmark-demo check"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.6.0"
