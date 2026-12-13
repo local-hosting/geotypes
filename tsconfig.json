@@ -10,6 +10,6 @@
     "customConditions": ["development"],
     "rootDir": "."
   },
-  "include": ["src/**/*.ts", "scripts/sync-slugs.ts", "tests/**/*.ts", "vitest.config.ts"],
-  "exclude": ["cli/**", "generated/**"]
+  "include": ["src/**/*.ts", "tools/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["proto/generated/**"]
 }

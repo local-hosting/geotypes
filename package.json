@@ -18,39 +18,38 @@
   },
   "exports": {
     "./places": {
-      "types": "./dist/places/index.d.ts",
-      "import": "./dist/places/index.js",
-      "default": "./dist/places/index.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./generated/geospatial": {
-      "types": "./generated/geospatial_pb.d.ts",
-      "import": "./generated/geospatial_pb.js",
-      "default": "./generated/geospatial_pb.js"
+      "types": "./proto/generated/geospatial_pb.d.ts",
+      "import": "./proto/generated/geospatial_pb.js",
+      "default": "./proto/generated/geospatial_pb.js"
     },
     "./generated/tags": {
-      "types": "./generated/tags_pb.d.ts",
-      "import": "./generated/tags_pb.js",
-      "default": "./generated/tags_pb.js"
+      "types": "./proto/generated/tags_pb.d.ts",
+      "import": "./proto/generated/tags_pb.js",
+      "default": "./proto/generated/tags_pb.js"
     }
   },
   "scripts": {
-    "verify:toolchain": "node scripts/verify-toolchain.mjs",
+    "verify:toolchain": "node tools/checks/verify-toolchain.mjs",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "yarn build",
-    "generate": "tsx cli/proto.ts generate",
-    "proto": "tsx cli/proto.ts",
-    "category": "tsx cli/category.ts",
-    "test-short-ids": "tsx cli/proto.ts test-short-ids",
-    "sync:slugs": "tsx scripts/sync-slugs.ts",
-    "sync:acronyms": "tsx scripts/sync-acronyms.ts",
-    "sync:providers": "tsx scripts/sync-provider-categories.ts",
-    "sync:format-mappings": "tsx scripts/sync-format-mappings.ts",
-    "sync:maki": "tsx scripts/sync-maki.ts",
-    "sync:place-archetypes": "tsx scripts/sync-place-archetypes.ts",
+    "generate": "tsx tools/proto/cli.ts generate",
+    "proto": "tsx tools/proto/cli.ts",
+    "category": "tsx tools/category/cli.ts",
+    "sync:slugs": "tsx tools/sync/slugs.ts",
+    "sync:acronyms": "tsx tools/sync/acronyms.ts",
+    "sync:providers": "tsx tools/sync/provider-categories.ts",
+    "sync:format-mappings": "tsx tools/sync/format-mappings.ts",
+    "sync:maki": "tsx tools/sync/maki.ts",
+    "sync:place-archetypes": "tsx tools/sync/place-archetypes.ts",
     "sync": "yarn sync:slugs && yarn sync:acronyms && yarn sync:providers && yarn sync:format-mappings && yarn sync:maki && yarn sync:place-archetypes",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "check": "yarn verify:toolchain && node scripts/check-vendor-neutral.mjs && yarn build && yarn typecheck && yarn test",
+    "check": "yarn verify:toolchain && node tools/checks/vendor-neutral.mjs && yarn build && yarn typecheck && yarn test",
     "viz": "vite --config viz/vite.config.ts",
     "demo": "yarn workspace @local-hosting/trailmark-demo dev",
     "check:demo": "yarn workspace @local-hosting/trailmark-demo check"
@@ -60,7 +59,7 @@
   },
   "files": [
     "dist",
-    "generated",
+    "proto",
     "data",
     "README.md"
   ],
@@ -71,7 +70,6 @@
     "axios": "^1.12.2",
     "commander": "^14.0.0",
     "js-yaml": "^4.1.0",
-    "nanoid": "^5.1.6",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",
     "vite": "^8.3.8",

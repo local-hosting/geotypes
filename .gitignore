@@ -37,3 +37,4 @@ _secrets.yml
 *.sw?
 
 *.tsbuildinfo
+geometry_recommendations.json

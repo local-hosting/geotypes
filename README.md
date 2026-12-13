@@ -5,23 +5,28 @@ Geolocation reference without UI: the open POI taxonomy (formerly `@local-hostin
 ## Layout
 
 ```text
-data/venue/features.yml         Places (venues people occupy or travel along)
-data/resource/features.yml      Equipment and conveyance
-data/category/                  Category YAML
-data/place-archetype-rules.yml  Authoring-scale defaults + slug overrides
-proto/                          geospatial.proto + tags.proto
-generated/                      protoc output (`yarn generate`)
-cli/                            Taxonomy maintenance CLI
-scripts/                        Sync helpers
-src/places/                     Taxonomy runtime (slugs, acronyms, providers, archetypes)
-demo/                           map:// browser (private workspace)
+data/catalog/venue.yml      Places (venues people occupy or travel along)
+data/catalog/resource.yml   Equipment and conveyance
+data/category/              Category YAML
+data/crosswalk/             Maki and schema.org slug maps
+data/archetype-rules.yml    Authoring-scale defaults + slug overrides
+proto/                      geospatial.proto + tags.proto; protoc output in proto/generated/
+src/taxonomy/               Slug normalizing and ref resolution
+src/crosswalk/              Brand, format, Maki, and schema.org lookups
+src/archetype/              Place scaffolds and archetype axes
+src/diagram/                Taxonomy diagram model
+src/generated/              `yarn sync` output (do not edit)
+tools/sync/                 Data → src/generated
+tools/proto/, tools/category/  Maintenance CLIs (`yarn proto`, `yarn category`)
+viz/                        Taxonomy diagram (`yarn viz`)
+demo/                       map:// browser (private workspace)
 ```
 
 ## Commands
 
 ```bash
 yarn install
-yarn generate   # proto → generated/
+yarn generate   # proto → proto/generated/
 yarn sync       # slugs, acronyms, providers, format mappings, place archetypes
 yarn check      # vendor-neutral guard + typecheck + tests
 yarn viz        # taxonomy diagram at http://localhost:5175
