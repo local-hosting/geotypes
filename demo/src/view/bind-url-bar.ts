@@ -1,4 +1,4 @@
-import { routeHex, routeHexSvg } from '../../../waystone/src/core/utils/logistics/route-hex.ts';
+import { routeHex, routeHexSvg } from '../../../../waystone/src/core/utils/logistics/route-hex.ts';
 import { stumbleMapUrl } from '../sample-url.ts';
 import type { TrailmarkBrowserSession, TrailmarkBrowserState, TrailmarkCodec } from '../types/browser-session.ts';
 import { ringSegments } from './go-ring.ts';

@@ -1,4 +1,4 @@
-import { encodeMapReplayTrack, toMapUrl } from '../../waystone/src/core/utils/replay/index.ts';
+import { encodeMapReplayTrack, toMapUrl } from '../../../waystone/src/core/utils/replay/index.ts';
 import { stumbleStops } from './stumble-route.ts';
 
 /** A short cruise the address bar can open immediately. */

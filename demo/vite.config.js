@@ -6,10 +6,10 @@ import {
   waystoneConsumerOptimizeDepsEsbuildAliases,
   waystoneConsumerViteResolveAliases,
   waystoneConsumerViteResolvePlugin,
-} from '../waystone/src/ui/bootstrap/vite-consumer-resolve.ts';
+} from '../../waystone/src/ui/bootstrap/vite-consumer-resolve.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const waystone = resolve(root, '../waystone');
+const waystone = resolve(root, '../../waystone');
 const waystoneExports = JSON.parse(readFileSync(resolve(waystone, 'package.json'), 'utf8')).exports;
 
 const DIST_TO_SRC = [

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { brightenHex } from '../../../waystone/src/core/utils/color/index.ts';
+import { brightenHex } from '../../../../waystone/src/core/utils/color/index.ts';
 import type { TrailmarkCameraStop, TrailmarkMapPort } from '../types/browser-session.ts';
 import { createBrowserSession } from './create-browser-session.ts';
 
