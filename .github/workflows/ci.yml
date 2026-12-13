@@ -49,6 +49,8 @@ jobs:
           cd "$(dirname "${GITHUB_WORKSPACE}")/waystone"
           yarn install --immutable
           yarn build
+          # Public pull requests skip package scripts, so the self link is created here.
+          yarn link-self
       - run: yarn install --immutable
       # Until waystone publishes the exports the demo imports, stand the sibling build in for the package.
       - name: Use the sibling waystone build
