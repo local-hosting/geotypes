@@ -1,4 +1,5 @@
 import { routeHex, routeHexSvg } from '../../../waystone/src/core/utils/logistics/route-hex.ts';
+import { stumbleMapUrl } from '../sample-url.ts';
 import type { TrailmarkBrowserSession, TrailmarkBrowserState, TrailmarkCodec } from '../types/browser-session.ts';
 import { ringSegments } from './go-ring.ts';
 import { publishMapUrl } from './url-events.ts';
@@ -14,13 +15,14 @@ export function bindUrlBar(browser: HTMLElement, session: TrailmarkBrowserSessio
   const favicon = browser.querySelector('#trailmark-favicon');
   const copyButton = browser.querySelector('#trailmark-copy');
   const bytes = browser.querySelector('#trailmark-bytes');
+  const stumble = browser.querySelector('#trailmark-stumble');
   const go = browser.querySelector('#trailmark-go');
   const track = go?.querySelector('.go-track');
   const value = go?.querySelector('.go-value');
   if (!(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement) || !favicon) {
     throw new Error('Trailmark address bar is missing');
   }
-  if (!(copyButton instanceof HTMLButtonElement) || !bytes || !(go instanceof HTMLButtonElement)) {
+  if (!(copyButton instanceof HTMLButtonElement) || !bytes || !(stumble instanceof HTMLButtonElement) || !(go instanceof HTMLButtonElement)) {
     throw new Error('Trailmark address bar is missing');
   }
   if (!(track instanceof SVGGElement) || !(value instanceof SVGGElement)) {
@@ -29,17 +31,22 @@ export function bindUrlBar(browser: HTMLElement, session: TrailmarkBrowserSessio
 
   let holding = false;
   let copyTimer = 0;
-  let iconSeed = '';
+  let iconKey = '';
 
   const paint = (): void => {
     const state = session.getState();
     if (input.value !== state.url) input.value = state.url;
-    if (state.iconSeed !== iconSeed) {
-      iconSeed = state.iconSeed;
-      favicon.innerHTML = iconSeed ? routeHexSvg(routeHex(iconSeed)) : '';
+    const route = state.route;
+    const points = route?.points ?? [];
+    const shape = points.map(([lng, lat]) => `${lng},${lat}`).join(';');
+    const plate = state.theme === 'dark' ? '#1c1917' : '#ffffff';
+    const key = route ? `${route.color}:${shape}:${plate}` : '';
+    if (key !== iconKey) {
+      iconKey = key;
+      favicon.innerHTML = route ? routeHexSvg(routeHex(shape, { color: route.color }), points.length, plate) : '';
     }
     bytes.textContent = `${state.bytes} B`;
-    paintCodec(form, state);
+    paintCodec(browser, state);
     paintCopy(copyButton, state);
     paintGo(go, track, value, state);
     syncCopyHold();
@@ -79,11 +86,14 @@ export function bindUrlBar(browser: HTMLElement, session: TrailmarkBrowserSessio
     event.preventDefault();
     session.dispatch({ type: 'url.submit' });
   });
+  stumble.addEventListener('click', () => {
+    session.dispatch({ type: 'url.replace', url: stumbleMapUrl() });
+  });
   copyButton.addEventListener('click', () => {
     void navigator.clipboard?.writeText(input.value);
     session.dispatch({ type: 'url.copy' });
   });
-  form.querySelector('.codec')?.addEventListener('click', (event) => {
+  browser.querySelector('.codec')?.addEventListener('click', (event) => {
     const button = event.target;
     if (!(button instanceof HTMLButtonElement)) return;
     const kind = button.dataset.codec;
@@ -102,21 +112,26 @@ export function bindUrlBar(browser: HTMLElement, session: TrailmarkBrowserSessio
 }
 
 function isCodec(kind: string | undefined): kind is TrailmarkCodec {
-  return kind === 'snapshot' || kind === 'packed';
+  return kind === 'snapshot' || kind === 'packed' || kind === 'binary';
 }
 
-function paintCodec(form: HTMLElement, state: TrailmarkBrowserState): void {
-  for (const button of form.querySelectorAll('.codec button')) {
+function paintCodec(browser: HTMLElement, state: TrailmarkBrowserState): void {
+  for (const button of browser.querySelectorAll('.codec button')) {
     if (!(button instanceof HTMLButtonElement)) continue;
     const kind = button.dataset.codec;
     if (!isCodec(kind)) continue;
     const next = state.codec?.[kind];
     button.disabled = !next;
-    button.textContent = kind === 'snapshot'
-      ? (state.codec?.snapshotLabel ?? 'Snapshot')
-      : (state.codec?.packedLabel ?? 'Packed');
+    button.textContent = codecButtonLabel(kind, state);
+    button.title = kind === 'binary' ? 'Packed payload bytes for LoRa' : '';
     button.setAttribute('aria-pressed', String(state.codec?.active === kind));
   }
+}
+
+function codecButtonLabel(kind: TrailmarkCodec, state: TrailmarkBrowserState): string {
+  if (kind === 'snapshot') return state.codec?.snapshotLabel ?? 'Snapshot';
+  if (kind === 'packed') return state.codec?.packedLabel ?? 'Packed';
+  return state.codec?.binaryLabel ?? 'Binary';
 }
 
 function paintCopy(button: HTMLButtonElement, state: TrailmarkBrowserState): void {

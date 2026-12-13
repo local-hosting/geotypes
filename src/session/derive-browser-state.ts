@@ -9,24 +9,27 @@ import { playbackLength, PLAYBACK_STEP_MS, type BrowserModel } from './browser-m
 
 export function deriveBrowserState(model: BrowserModel, map: TrailmarkMapPort): TrailmarkBrowserState {
   const text = model.url.trim();
+  const choice = codecChoice(model, map);
+  const showingBinary = Boolean(choice && text === choice.binary);
   const route = model.route
     ? {
         color: model.route.color,
-        points: model.route.points.map((point) => [point[0], point[1]] as [number, number]),
+        points: model.route.points.slice(0, playbackLength(model)).map((point) => [point[0], point[1]] as [number, number]),
+        progress: routeProgress(model),
       }
     : null;
   return {
     url: model.url,
-    bytes: new TextEncoder().encode(model.url).length,
-    iconSeed: text ? map.iconSeed(text) : '',
-    codec: codecState(map.codec(text)),
+    bytes: showingBinary ? text.length / 2 : new TextEncoder().encode(model.url).length,
+    iconSeed: showingBinary ? map.iconSeed(model.openedUrl.trim()) : (text ? map.iconSeed(text) : ''),
+    codec: codecState(choice),
     copied: model.copiedHold || (model.copiedUrl.length > 0 && model.url === model.copiedUrl),
     copyHold: model.copiedHold,
     status: model.status,
     route,
     theme: model.theme,
     camera: model.camera && model.cameraGeneration > 0
-      ? { ...model.camera, generation: model.cameraGeneration }
+      ? { ...model.camera, generation: model.cameraGeneration, motion: model.cameraMotion }
       : null,
     playback: {
       run: model.run,
@@ -36,24 +39,30 @@ export function deriveBrowserState(model: BrowserModel, map: TrailmarkMapPort): 
       index: model.progressIndex,
       stepMs: PLAYBACK_STEP_MS,
     },
-    pad: derivePad(model),
+    pad: derivePad(model, map),
   };
 }
 
-function derivePad(model: BrowserModel): TrailmarkPadState {
+/** Playback fills the line. A finished cruise leaves the trail complete. */
+function routeProgress(model: BrowserModel): number {
+  if (model.progress != null) return model.progress;
+  if (!model.running && model.progressIndex > 0) return 1;
+  return 0;
+}
+
+function derivePad(model: BrowserModel, map: TrailmarkMapPort): TrailmarkPadState {
   const problem = padProblem(model);
   if (problem || !model.camera) return { problem: problem || 'map = none', lines: [] };
   const length = playbackLength(model);
-  const shown = model.frames.slice(0, length);
   const stop = model.shownIndex + 1;
+  const { lat, lng, zoom } = model.camera;
   const lines: TrailmarkPadLine[] = [
     { name: 'theme', value: model.theme || 'light', choices: ['light', 'dark'] },
-    { name: 'scope', value: model.scope || 'route', choices: model.scope ? [model.scope] : [] },
+    { name: 'scope', value: model.scope || 'route', choices: [] },
     { name: 'stops', value: String(length), choices: series(1, model.frames.length) },
     { name: 'stop', value: String(stop), choices: series(1, length) },
-    { name: 'lat', value: place(model.camera.lat, 'N', 'S'), choices: unique(shown.map((frame) => place(frame.lat, 'N', 'S'))) },
-    { name: 'lng', value: place(model.camera.lng, 'E', 'W'), choices: unique(shown.map((frame) => place(frame.lng, 'E', 'W'))) },
-    { name: 'zoom', value: trim(model.camera.zoom), choices: unique([trim(model.camera.zoom), ...series(2, 18)]) },
+    { name: 'h3', value: map.cellAt(lat, lng, zoom), choices: [] },
+    { name: 'zoom', value: trim(zoom), choices: series(2, 18) },
   ];
   return { problem: '', lines };
 }
@@ -66,11 +75,6 @@ function padProblem(model: BrowserModel): string {
   return '';
 }
 
-function place(value: number, positive: string, negative: string): string {
-  const side = value < 0 ? negative : positive;
-  return `${trim(Math.abs(value))}° ${side}`;
-}
-
 function trim(value: number): string {
   return String(Math.round(value * 10000) / 10000);
 }
@@ -81,8 +85,15 @@ function series(from: number, to: number): string[] {
   return values;
 }
 
-function unique(values: string[]): string[] {
-  return [...new Set(values)];
+/** Map link the codec buttons describe. Hex in the bar still belongs to the open map. */
+export function codecChoice(model: BrowserModel, map: TrailmarkMapPort): ReturnType<TrailmarkMapPort['codec']> {
+  const text = model.url.trim();
+  if (map.isReplayUrl(text)) return map.codec(text);
+  const opened = model.openedUrl.trim();
+  if (!opened) return null;
+  const choice = map.codec(opened);
+  if (!choice || text !== choice.binary) return null;
+  return { ...choice, active: 'binary' };
 }
 
 function codecState(choice: ReturnType<TrailmarkMapPort['codec']>): TrailmarkCodecState | null {
@@ -91,6 +102,7 @@ function codecState(choice: ReturnType<TrailmarkMapPort['codec']>): TrailmarkCod
     ...choice,
     snapshotLabel: codecLabel('Snapshot', choice.snapshot),
     packedLabel: codecLabel('Packed', choice.packed),
+    binaryLabel: choice.binary ? `Binary ${choice.binary.length / 2}` : 'Binary',
   };
 }
 

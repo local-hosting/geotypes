@@ -1,4 +1,5 @@
 import { encodeMapReplayTrack, toMapUrl } from '../../waystone/src/core/utils/replay/index.ts';
+import { stumbleStops } from './stumble-route.ts';
 
 /** A short cruise the address bar can open immediately. */
 export function sampleMapUrl(): string {
@@ -11,13 +12,21 @@ export function sampleMapUrl(): string {
   return toMapUrl(encodeMapReplayTrack({ version: 1, mapId: 'trailmark', frames }), frames);
 }
 
-function frame(at: number, center: [number, number], zoom: number) {
+/** A new map link. Each call walks a different place, so the address-bar mark changes with it. */
+export function stumbleMapUrl(random: () => number = Math.random): string {
+  const frames = stumbleStops(random).map((stop, index) => (
+    frame(index * 800, [stop.lng, stop.lat], stop.zoom, stop.theme)
+  ));
+  return toMapUrl(encodeMapReplayTrack({ version: 1, mapId: 'trailmark', frames }), frames);
+}
+
+function frame(at: number, center: [number, number], zoom: number, theme = 'light') {
   return {
     at,
     camera: { center, zoom, pitch: 0, bearing: 0 },
     viewport: null,
     selection: null,
     layers: {},
-    theme: 'light',
+    theme,
   };
 }

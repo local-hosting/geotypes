@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -30,9 +30,51 @@ function waystonePackageResolve() {
   };
 }
 
-export default defineConfig({
+function maptilerKeyFrom(env) {
+  return env.MAPTILER_KEY || env.WAYSTONE_MAPTILER_KEY || env.VITE_MAPTILER_KEY || '';
+}
+
+function proxyPrefix(prefix, upstreamOrigin) {
+  return async (request, response) => {
+    const requestUrl = request.url ?? '';
+    const remainder = requestUrl.startsWith(prefix)
+      ? requestUrl.slice(prefix.length)
+      : requestUrl.replace(/^\/+/, '');
+    try {
+      const result = await fetch(`${upstreamOrigin}/${remainder}`);
+      response.statusCode = result.status;
+      const contentType = result.headers.get('content-type');
+      if (contentType) response.setHeader('Content-Type', contentType);
+      response.setHeader('Cache-Control', 'no-store');
+      response.end(Buffer.from(await result.arrayBuffer()));
+    } catch (error) {
+      response.statusCode = 502;
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify({
+        error: error instanceof Error ? error.message : 'MapTiler proxy failed',
+      }));
+    }
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = {
+    ...loadEnv(mode, waystone, ''),
+    ...loadEnv(mode, root, ''),
+  };
+  return {
   root,
-  plugins: [waystonePackageResolve(), waystoneConsumerViteResolvePlugin(waystone)],
+  plugins: [
+    waystonePackageResolve(),
+    waystoneConsumerViteResolvePlugin(waystone),
+    {
+      name: 'trailmark-maptiler-proxy',
+      configureServer(server) {
+        server.middlewares.use('/__geo/maptiler-api/', proxyPrefix('/__geo/maptiler-api/', 'https://api.maptiler.com'));
+        server.middlewares.use('/__geo/maptiler-cdn/', proxyPrefix('/__geo/maptiler-cdn/', 'https://cdn.maptiler.com'));
+      },
+    },
+  ],
   resolve: {
     alias: waystoneConsumerViteResolveAliases(waystone),
   },
@@ -48,4 +90,8 @@ export default defineConfig({
     host: true,
     fs: { allow: [root, waystone] },
   },
+  define: {
+    'import.meta.env.MAPTILER_KEY': JSON.stringify(maptilerKeyFrom(env)),
+  },
+  };
 });

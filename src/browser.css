@@ -26,7 +26,7 @@ body {
   width: min(1180px, 100%);
   height: min(680px, calc(100vh - 56px));
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   border: 3px solid #1c1917;
   border-radius: 22px;
   background: #fffdf8;
@@ -72,7 +72,7 @@ body {
 
 .urlbar {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   margin: 12px 12px 0;
@@ -107,7 +107,9 @@ body {
 
 .codec {
   display: flex;
+  justify-content: flex-end;
   height: 32px;
+  margin: 0 12px 12px auto;
 }
 
 .urlbar button {
@@ -122,29 +124,36 @@ body {
   cursor: pointer;
 }
 
-.urlbar .codec button {
+.codec button {
+  height: 32px;
   padding: 0 10px;
+  border: 2px solid #1c1917;
   border-radius: 0;
   background: #fffdf8;
   color: #1c1917;
+  font: inherit;
   font-size: 12px;
+  cursor: pointer;
 }
 
-.urlbar .codec button:first-child {
+.codec button:first-child {
   border-radius: 999px 0 0 999px;
 }
 
-.urlbar .codec button:last-child {
+.codec button + button {
   margin-left: -2px;
+}
+
+.codec button:last-child {
   border-radius: 0 999px 999px 0;
 }
 
-.urlbar .codec button[aria-pressed="true"] {
+.codec button[aria-pressed="true"] {
   background: #1c1917;
   color: #fffdf8;
 }
 
-.urlbar .codec button:disabled {
+.codec button:disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -179,6 +188,19 @@ body {
 
 #trailmark-copy.is-copied .check {
   display: block;
+}
+
+#trailmark-stumble {
+  margin: 0 4px 8px auto;
+  height: 28px;
+  padding: 0 12px;
+  border: 2px solid #1c1917;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #1c1917;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 #trailmark-go {
@@ -263,30 +285,75 @@ body {
   color: #c4bdb2;
 }
 
-.note-value {
-  width: 100%;
+.note-pair,
+.note-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
   height: 22px;
+}
+
+.note-pair button,
+.note-step button,
+.note-count,
+.note-write {
+  height: 22px;
   margin: 0;
-  padding: 0 16px 0 4px;
   border: 1px solid #e7e5e4;
   border-radius: 6px;
-  background-color: #fff;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M2 3.5 L5 6.5 L8 3.5' fill='none' stroke='%23a8a29e' stroke-width='1.4' stroke-linecap='round'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 4px center;
-  background-size: 10px 10px;
+  background: #fff;
   color: inherit;
   font: inherit;
+  line-height: 20px;
 }
 
-.note-value:focus {
+.note-pair button,
+.note-step button {
+  padding: 0;
+  cursor: pointer;
+}
+
+.note-pair button {
+  padding: 0 8px;
+}
+
+.note-pair button[aria-pressed="true"] {
+  border-color: #1c1917;
+  background: #1c1917;
+  color: #fffdf8;
+}
+
+.note-step button {
+  width: 22px;
+}
+
+.note-step button:disabled {
+  color: #d6d3d1;
+  cursor: default;
+}
+
+.note-count {
+  width: 5ch;
+  padding: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-write {
+  width: 100%;
+  min-width: 0;
+  padding: 0 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.note-count:focus,
+.note-write:focus,
+.note-pair button:focus-visible,
+.note-step button:focus-visible {
   border-color: #1c1917;
   outline: none;
-}
-
-.notepad datalist {
-  display: none;
 }
 
 .notepad p::before {

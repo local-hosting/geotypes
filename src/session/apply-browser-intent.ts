@@ -1,5 +1,6 @@
 import type { TrailmarkBrowserIntent, TrailmarkCodec, TrailmarkMapPort } from '../types/browser-session.ts';
 import { applyPadEdit } from './apply-pad-intent.ts';
+import { codecChoice } from './derive-browser-state.ts';
 import {
   advancePlaybackCamera,
   advancePlaybackClock,
@@ -82,10 +83,10 @@ function applySubmit(model: BrowserModel, map: TrailmarkMapPort): void {
 }
 
 function applyCodec(model: BrowserModel, codec: TrailmarkCodec, map: TrailmarkMapPort): void {
-  const choice = map.codec(model.url);
+  const choice = codecChoice(model, map);
   const next = choice?.[codec];
   if (!next || next === model.url.trim()) return;
   model.url = next;
-  model.openedUrl = next;
+  if (codec !== 'binary') model.openedUrl = next;
   model.effects.push({ name: 'trailmark:url:input', url: next });
 }

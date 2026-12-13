@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { brightenHex } from '../../../waystone/src/core/utils/color/index.ts';
 import type { TrailmarkCameraStop, TrailmarkMapPort } from '../types/browser-session.ts';
 import { createBrowserSession } from './create-browser-session.ts';
 
@@ -13,17 +14,25 @@ function mapPort(): TrailmarkMapPort {
     isReplayUrl: (url) => url.startsWith('map://'),
     codec: (url) => {
       if (!url.startsWith('map://')) return null;
-      return { active: 'snapshot', snapshot: url, packed: `${url}.packed` };
+      return { active: 'snapshot', snapshot: url, packed: `${url}.packed`, binary: '01020304' };
     },
     iconSeed: (url) => `seed:${url}`,
     color: () => '#336699',
     frames: (url) => {
       if (url.includes('bad')) throw new Error('bad map');
       if (url.includes('empty')) return [];
-      return stops;
+      const theme = url.includes('theme=dark') ? 'dark' : 'light';
+      const source = url.includes('one') ? stops.slice(0, 1) : stops;
+      return source.map((stop) => ({ ...stop, theme }));
     },
     scope: () => 'cell',
     cellCenter: (cell) => (cell === 'cell' ? { lat: 9, lng: 8 } : null),
+    cellAt: (lat, lng, zoom) => `${lat},${lng},${zoom}`,
+    themedUrl: (url, theme) => {
+      if (theme !== 'light' && theme !== 'dark') return null;
+      const base = url.split('?')[0] ?? url;
+      return theme === 'light' ? base : `${base}?theme=dark`;
+    },
   };
 }
 
@@ -41,11 +50,16 @@ describe('browser session', () => {
     assert.equal(state.iconSeed, 'seed:map://trip');
     assert.equal(state.bytes, 'map://trip'.length);
     assert.equal(state.codec?.snapshotLabel, `Snapshot ${'map://trip'.length}`);
+    assert.equal(state.codec?.binaryLabel, 'Binary 4');
     assert.equal(state.status, '');
     assert.deepEqual(state.route?.points, [[1, 2], [4, 5]]);
     assert.equal(state.route?.color, '#336699');
     assert.equal(state.camera?.generation, 1);
+    assert.equal(state.camera?.motion, 'fit');
     assert.equal(state.camera?.lng, 1);
+    assert.equal(state.route?.progress, 0);
+    assert.equal(state.pad.lines.map((line) => line.name).join(), 'theme,scope,stops,stop,h3,zoom');
+    assert.equal(state.pad.lines.find((line) => line.name === 'h3')?.value, '2,1,3');
     assert.equal(state.playback.running, true);
     assert.equal(state.playback.progress, null);
     assert.deepEqual(session.takeEffects().map((effect) => effect.name), [
@@ -53,6 +67,15 @@ describe('browser session', () => {
       'trailmark:url:change',
     ]);
     assert.deepEqual(session.takeEffects(), []);
+  });
+
+  it('cuts to a map that has one stop', () => {
+    const session = createBrowserSession(mapPort());
+    session.dispatch({ type: 'url.replace', url: 'map://one' });
+    const state = session.getState();
+    assert.equal(state.camera?.motion, 'jump');
+    assert.deepEqual(state.route?.points, [[1, 2]]);
+    assert.equal(state.route?.progress, 0);
   });
 
   it('keeps a second keystroke of the same url from reopening the map', () => {
@@ -117,21 +140,44 @@ describe('browser session', () => {
     assert.equal(state.playback.run, 1);
   });
 
-  it('advances the ring from the clock and the camera from each step', () => {
+  it('shows packed hex in the bar and keeps the open map', () => {
+    const session = createBrowserSession(mapPort());
+    session.dispatch({ type: 'url.replace', url: 'map://trip' });
+    session.dispatch({ type: 'codec.choose', codec: 'binary' });
+    const shown = session.getState();
+    assert.equal(shown.url, '01020304');
+    assert.equal(shown.bytes, 4);
+    assert.equal(shown.codec?.active, 'binary');
+    assert.equal(shown.iconSeed, 'seed:map://trip');
+    assert.equal(shown.camera?.generation, 1);
+    session.dispatch({ type: 'codec.choose', codec: 'packed' });
+    assert.equal(session.getState().url, 'map://trip.packed');
+    assert.equal(session.getState().camera?.generation, 1);
+  });
+
+  it('plays the vehicle along the route while the camera keeps every stop', () => {
     const session = createBrowserSession(mapPort());
     session.dispatch({ type: 'url.replace', url: 'map://trip' });
     session.dispatch({ type: 'playback.clock', now: 1000 });
     assert.equal(session.getState().playback.progress, 0);
     assert.equal(session.getState().playback.parts, 1);
+    assert.equal(session.getState().route?.progress, 0);
     session.dispatch({ type: 'playback.step' });
-    assert.equal(session.getState().camera?.lng, 4);
-    assert.equal(session.getState().camera?.generation, 2);
+    assert.equal(session.getState().camera?.lng, 1);
+    assert.equal(session.getState().camera?.motion, 'fit');
+    assert.equal(session.getState().camera?.generation, 1);
+    session.dispatch({ type: 'playback.clock', now: 1450 });
+    const mid = session.getState();
+    assert.equal(mid.camera?.lng, 1);
+    assert.ok(mid.route && mid.route.progress > 0 && mid.route.progress < 1);
     session.dispatch({ type: 'playback.clock', now: 1900 });
-    const done = session.getState().playback;
-    assert.equal(done.running, false);
-    assert.equal(done.progress, null);
-    assert.equal(done.parts, 0);
-    assert.equal(done.index, 1);
+    const done = session.getState();
+    assert.equal(done.playback.running, false);
+    assert.equal(done.playback.progress, null);
+    assert.equal(done.playback.parts, 0);
+    assert.equal(done.playback.index, 1);
+    assert.equal(done.route?.progress, 1);
+    assert.equal(done.camera?.lng, 1);
   });
 
   it('holds the copied flag until release, then while the text is unchanged', () => {
@@ -164,16 +210,40 @@ describe('browser session', () => {
     assert.equal(state.camera?.lng, 4);
     assert.equal(state.pad.lines.find((line) => line.name === 'stop')?.value, '2');
     session.dispatch({ type: 'pad.edit', field: 'zoom', value: '9' });
-    session.dispatch({ type: 'pad.edit', field: 'lat', value: '12 N' });
-    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'dark' });
-    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'nope' });
+    session.dispatch({ type: 'pad.edit', field: 'h3', value: 'cell' });
     session.dispatch({ type: 'pad.edit', field: 'scope', value: 'cell' });
     state = session.getState();
-    assert.equal(state.theme, 'dark');
+    assert.equal(state.theme, 'light');
+    assert.equal(state.camera?.motion, 'fly');
     assert.equal(state.camera?.zoom, 9);
     assert.equal(state.camera?.lat, 9);
     assert.equal(state.camera?.lng, 8);
     assert.equal(state.pad.lines.find((line) => line.name === 'scope')?.value, 'cell');
+    assert.equal(state.pad.lines.find((line) => line.name === 'h3')?.value, '9,8,9');
+  });
+
+  it('replaces the address when the theme changes', () => {
+    const seeds: string[] = [];
+    const port = mapPort();
+    port.color = (seed) => {
+      seeds.push(seed);
+      return '#336699';
+    };
+    const session = createBrowserSession(port);
+    session.dispatch({ type: 'url.replace', url: 'map://trip' });
+    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'dark' });
+    let state = session.getState();
+    assert.equal(state.url, 'map://trip?theme=dark');
+    assert.equal(state.theme, 'dark');
+    assert.equal(state.route?.color, brightenHex('#336699', 0.62));
+    assert.deepEqual(seeds, ['1,2;4,5', '1,2;4,5']);
+    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'nope' });
+    assert.equal(session.getState().url, 'map://trip?theme=dark');
+    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'light' });
+    state = session.getState();
+    assert.equal(state.url, 'map://trip');
+    assert.equal(state.theme, 'light');
+    assert.equal(state.route?.color, '#336699');
   });
 
   it('rejects a pad edit that is not a choice or a number', () => {
@@ -181,8 +251,10 @@ describe('browser session', () => {
     session.dispatch({ type: 'url.replace', url: 'map://trip' });
     const before = session.getState().camera?.generation;
     session.dispatch({ type: 'pad.edit', field: 'zoom', value: 'far' });
+    session.dispatch({ type: 'pad.edit', field: 'h3', value: 'nope' });
     const state = session.getState();
     assert.equal(state.camera?.zoom, 3);
+    assert.equal(state.camera?.lat, 2);
     assert.equal(state.camera?.generation, before);
     assert.equal(state.playback.running, false);
   });

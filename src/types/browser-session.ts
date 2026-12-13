@@ -3,12 +3,14 @@
  * Vanilla DOM, React, and Vue all subscribe to this state and dispatch intents.
  */
 
-export type TrailmarkCodec = 'snapshot' | 'packed';
+export type TrailmarkCodec = 'snapshot' | 'packed' | 'binary';
 
 export type TrailmarkCodecChoice = {
   active: TrailmarkCodec | null;
   snapshot: string;
   packed: string;
+  /** Hex of the packed token: codec id plus payload, the LoRa frame body. */
+  binary: string;
 };
 
 export type TrailmarkCameraStop = {
@@ -18,7 +20,10 @@ export type TrailmarkCameraStop = {
   theme?: string;
 };
 
-export type TrailmarkPadField = 'theme' | 'scope' | 'stops' | 'stop' | 'lat' | 'lng' | 'zoom';
+/** A notes edit eases. One stop cuts. Several stops stay framed together. */
+export type TrailmarkCameraMotion = 'jump' | 'fly' | 'fit';
+
+export type TrailmarkPadField = 'theme' | 'scope' | 'stops' | 'stop' | 'h3' | 'zoom';
 
 export type TrailmarkPadLine = {
   name: TrailmarkPadField;
@@ -42,16 +47,23 @@ export type TrailmarkMapPort = {
   scope(url: string): string;
   /** Center of a scope cell, or null when the text is not a cell. */
   cellCenter(cell: string): { lat: number; lng: number } | null;
+  /** Compact H3 cell for a camera center at this zoom. */
+  cellAt(lat: number, lng: number, zoom: number): string;
+  /** The same map with every frame in this theme, or null when the link cannot be rewritten. */
+  themedUrl(url: string, theme: string): string | null;
 };
 
 export type TrailmarkRoute = {
   points: [number, number][];
   color: string;
+  /** 0–1 along the line. The vehicle and the trail behind it follow this. */
+  progress: number;
 };
 
 export type TrailmarkCodecState = TrailmarkCodecChoice & {
   snapshotLabel: string;
   packedLabel: string;
+  binaryLabel: string;
 };
 
 export type TrailmarkPlaybackState = {
@@ -74,7 +86,7 @@ export type TrailmarkBrowserState = {
   status: string;
   route: TrailmarkRoute | null;
   theme: string;
-  camera: (TrailmarkCameraStop & { generation: number }) | null;
+  camera: (TrailmarkCameraStop & { generation: number; motion: TrailmarkCameraMotion }) | null;
   pad: TrailmarkPadState;
   playback: TrailmarkPlaybackState;
 };

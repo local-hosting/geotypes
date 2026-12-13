@@ -1,6 +1,15 @@
-import type { TrailmarkCameraStop, TrailmarkMapPort, TrailmarkUrlEffect } from '../types/browser-session.ts';
+import { brightenHex } from '../../../waystone/src/core/utils/color/index.ts';
+import type { TrailmarkCameraMotion, TrailmarkCameraStop, TrailmarkMapPort, TrailmarkUrlEffect } from '../types/browser-session.ts';
 
 export const PLAYBACK_STEP_MS = 900;
+
+/** Dark maps keep the route hue and lift its value so the line and icon stay readable. */
+const DARK_ROUTE_LIFT = 0.62;
+
+function routeColor(map: TrailmarkMapPort, points: [number, number][], theme: string): string {
+  const color = map.color(points.map(([lng, lat]) => `${lng},${lat}`).join(';'));
+  return theme === 'dark' ? brightenHex(color, DARK_ROUTE_LIFT) : color;
+}
 
 export type BrowserModel = {
   url: string;
@@ -13,6 +22,7 @@ export type BrowserModel = {
   camera: TrailmarkCameraStop | null;
   cameraIndex: number;
   cameraGeneration: number;
+  cameraMotion: TrailmarkCameraMotion;
   theme: string;
   scope: string;
   stopLimit: number;
@@ -37,6 +47,7 @@ export function createBrowserModel(): BrowserModel {
     camera: null,
     cameraIndex: 0,
     cameraGeneration: 0,
+    cameraMotion: 'jump',
     theme: '',
     scope: '',
     stopLimit: 0,
@@ -72,15 +83,16 @@ export function showMapUrl(model: BrowserModel, text: string, map: TrailmarkMapP
       stopPlayback(model);
       return;
     }
-    const color = map.color(map.iconSeed(text));
+    const points = frames.map((stop) => [stop.lng, stop.lat] as [number, number]);
     model.route = {
-      color,
-      points: frames.map((stop) => [stop.lng, stop.lat]),
+      color: routeColor(map, points, model.theme),
+      points,
     };
     model.frames = frames;
     model.stopLimit = frames.length;
     model.shownIndex = 0;
     model.camera = frames[0] ?? null;
+    model.cameraMotion = frames.length > 1 ? 'fit' : 'jump';
     model.cameraGeneration += 1;
     model.cameraIndex = 1;
     model.run += 1;
@@ -104,6 +116,7 @@ export function advancePlaybackClock(model: BrowserModel, now: number): void {
   const ratio = Math.min(1, (now - model.startedAt) / span);
   const last = length - 1;
   model.progressIndex = ratio >= 1 ? last : Math.min(last, Math.floor(ratio * parts));
+  model.shownIndex = model.progressIndex;
   if (ratio >= 1) {
     model.running = false;
     model.startedAt = null;
@@ -115,6 +128,7 @@ export function advancePlaybackClock(model: BrowserModel, now: number): void {
 
 export function advancePlaybackCamera(model: BrowserModel): void {
   if (!model.running) return;
+  if (playbackLength(model) > 1) return;
   if (model.cameraIndex >= playbackLength(model)) {
     model.running = false;
     return;
@@ -123,6 +137,7 @@ export function advancePlaybackCamera(model: BrowserModel): void {
   if (!next) return;
   model.shownIndex = model.cameraIndex;
   model.camera = next;
+  model.cameraMotion = 'jump';
   model.cameraGeneration += 1;
   model.cameraIndex += 1;
 }
