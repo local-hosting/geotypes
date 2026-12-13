@@ -15,11 +15,13 @@ const waystoneExports = JSON.parse(readFileSync(resolve(waystone, 'package.json'
 function waystonePackageResolve() {
   return {
     name: 'waystone-package-resolve',
+    enforce: 'pre',
     resolveId(id) {
       if (id !== '@local-hosting/waystone' && !id.startsWith('@local-hosting/waystone/')) return null;
       const key = id === '@local-hosting/waystone' ? '.' : `./${id.slice('@local-hosting/waystone/'.length)}`;
       const entry = waystoneExports[key];
       if (!entry || typeof entry === 'string') return null;
+      if (key === './core') return resolve(waystone, 'src/core/index.ts');
       const relative = entry.import || entry.default || entry.development;
       if (typeof relative !== 'string') return null;
       const file = resolve(waystone, relative);

@@ -1,6 +1,8 @@
-import { bindMapStage } from './map-stage.ts';
+import { createBrowserSession } from './session/create-browser-session.ts';
+import { waystoneMapPort } from './session/waystone-map-port.ts';
 import { sampleMapUrl } from './sample-url.ts';
-import { bindUrlBar } from './url-bar.ts';
+import { bindMapStage } from './view/bind-map-stage.ts';
+import { bindUrlBar } from './view/bind-url-bar.ts';
 import { loadWaykit } from './waykit.ts';
 
 const browser = document.querySelector('#trailmark-browser');
@@ -8,6 +10,8 @@ if (!(browser instanceof HTMLElement)) {
   throw new Error('Trailmark browser is missing');
 }
 
+const session = createBrowserSession(waystoneMapPort);
 await loadWaykit();
-bindMapStage(browser);
-bindUrlBar(browser).setUrl(sampleMapUrl());
+bindUrlBar(browser, session);
+bindMapStage(browser, session);
+session.dispatch({ type: 'url.replace', url: sampleMapUrl() });
