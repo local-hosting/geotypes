@@ -2,7 +2,7 @@
   "name": "@local-hosting/trailmark",
   "version": "0.3.0",
   "packageManager": "yarn@4.18.1",
-  "description": "Geolocation reference: place taxonomy (geotypes) and the map:// wire format",
+  "description": "Geolocation reference: place taxonomy (geotypes) and the map:// replay codec",
   "license": "MPL-2.0",
   "type": "module",
   "workspaces": [
@@ -21,6 +21,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./replay": {
+      "types": "./dist/replay.d.ts",
+      "import": "./dist/replay.js",
+      "default": "./dist/replay.js"
     },
     "./generated/geospatial": {
       "types": "./proto/generated/geospatial_pb.d.ts",
@@ -55,7 +60,8 @@
     "check:demo": "yarn workspace @local-hosting/trailmark-demo check"
   },
   "dependencies": {
-    "@bufbuild/protobuf": "^2.6.0"
+    "@bufbuild/protobuf": "^2.6.0",
+    "h3-js": "^4.3.0"
   },
   "files": [
     "dist",

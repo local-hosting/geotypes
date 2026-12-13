@@ -1,6 +1,6 @@
 # @local-hosting/trailmark
 
-Geolocation reference without UI: the open POI taxonomy (formerly `@local-hosting/geotypes`) and the `map://` wire format.
+Geolocation reference without UI: the open POI taxonomy (formerly `@local-hosting/geotypes`) and the `map://` replay codec.
 
 ## Layout
 
@@ -15,7 +15,8 @@ src/taxonomy/               Slug normalizing and ref resolution
 src/crosswalk/              Brand, format, Maki, and schema.org lookups
 src/archetype/              Place scaffolds and archetype axes
 src/diagram/                Taxonomy diagram model
-src/generated/              `yarn sync` output (do not edit)
+src/replay/                 map:// replay codec (wsr2 binary, wsr3 H3 walk, wsr4 packed, link hosts)
+src/generated/              `yarn sync` output and the H3 → region table (do not edit)
 tools/sync/                 Data → src/generated
 tools/proto/, tools/category/  Maintenance CLIs (`yarn proto`, `yarn category`)
 viz/                        Taxonomy diagram (`yarn viz`)
@@ -39,6 +40,7 @@ yarn viz        # taxonomy diagram at http://localhost:5175
 | Subpath | Purpose |
 | --- | --- |
 | `@local-hosting/trailmark/places` | Slugs, acronyms, provider maps, place scaffolds |
+| `@local-hosting/trailmark/replay` | `map://` links: encode, decode, and name a replay track |
 | `@local-hosting/trailmark/generated/*` | Protobuf modules |
 
 ```typescript

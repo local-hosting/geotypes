@@ -5,7 +5,7 @@ import {
   isMapReplayUrl,
   replayEncodingFromMapUrl,
   toMapUrl,
-} from '../../../waystone/src/core/utils/replay/index.ts';
+} from '../../src/replay.ts';
 
 export type MapCodec = 'snapshot' | 'packed' | 'binary';
 

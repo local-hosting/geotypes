@@ -1,8 +1,15 @@
 import { routeHex } from '../../../../waystone/src/core/utils/logistics/route-hex.ts';
-import { decodeMapReplayPlayback, encodeMapReplayPacked, encodeMapReplayTrack, isMapReplayUrl, replayEncodingFromMapUrl, toMapUrl } from '../../../../waystone/src/core/utils/replay/index.ts';
-import { compactH3CellId, expandH3CellId } from '../../../../waystone/src/h3/src/cell/cell-id.ts';
-import { coordinatesToH3, h3ToCoordinates } from '../../../../waystone/src/h3/src/geometry/core.ts';
-import { h3ResolutionFromZoom } from '../../../../waystone/src/h3/src/geometry/resolution-from-zoom.ts';
+import { coordinatesToH3, h3ResolutionFromZoom, h3ToCoordinates } from '@local-hosting/waystone/h3';
+import {
+  compactH3CellId,
+  decodeMapReplayPlayback,
+  encodeMapReplayPacked,
+  encodeMapReplayTrack,
+  expandH3CellId,
+  isMapReplayUrl,
+  replayEncodingFromMapUrl,
+  toMapUrl,
+} from '../../../src/replay.ts';
 import { mapCodecChoice, mapIconSeed } from '../codec-url.ts';
 import type { TrailmarkMapPort } from '../types/browser-session.ts';
 

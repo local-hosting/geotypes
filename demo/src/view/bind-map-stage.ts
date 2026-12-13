@@ -1,4 +1,4 @@
-import { geotypeForStop } from '../../../../waystone/src/core/utils/logistics/stop-geotype.ts';
+import { geotypeForStop } from '@local-hosting/waystone/core';
 import type { TrailmarkBrowserSession, TrailmarkBrowserState, TrailmarkCameraMotion } from '../types/browser-session.ts';
 import { publishPlayback } from './url-events.ts';
 
