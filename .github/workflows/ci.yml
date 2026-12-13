@@ -54,7 +54,8 @@ jobs:
       - name: Use the sibling waystone build
         run: |
           set -euo pipefail
-          rm -rf node_modules/@local-hosting/waystone
-          mkdir -p node_modules/@local-hosting
-          ln -s "$(dirname "${GITHUB_WORKSPACE}")/waystone" node_modules/@local-hosting/waystone
+          # The demo workspace keeps its own node_modules copy of the package.
+          rm -rf demo/node_modules/@local-hosting/waystone node_modules/@local-hosting/waystone
+          mkdir -p demo/node_modules/@local-hosting
+          ln -s "$(dirname "${GITHUB_WORKSPACE}")/waystone" demo/node_modules/@local-hosting/waystone
       - run: yarn check:demo
