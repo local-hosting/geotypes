@@ -1,15 +1,14 @@
-/** Encode trails into `map://` links and read any link, old or new, back into a trail. */
+/** Encode trails into `map://` links and read them back. */
 
 import type { Trail } from '../types/trail.js';
 import { TRAIL_PREFIX, decodeTrailPayload, decodeTrailToken, encodeTrailPayload, encodeTrailToken } from './codec.js';
 import { scopeCellCovers, waypointsUseRegion } from './host.js';
-import { decodeLegacyCode, trailFromFrames } from './legacy/frames.js';
 import { readTrail } from './sources.js';
 import { encodingFromMapUrl, invalidMapUrl, toMapUrl } from './url.js';
 
-const TRAIL_CODEC = 5;
+const TRAIL_CODEC = 1;
 
-/** `wsr5.` code for a trail. */
+/** `trail1.` code for a trail. */
 export function encodeTrail(trail: Trail): string {
   return encodeTrailToken(readTrail(trail));
 }
@@ -20,14 +19,13 @@ export function trailToUrl(trail: Trail): string {
   return toMapUrl(encodeTrailToken(valid), valid.waypoints);
 }
 
-/** A trail from a `map://` link or a bare `wsr1.`–`wsr5.` code. Older camera links become waypoints. */
+/** A trail from a `map://` link or a bare `trail1.` code. */
 export function decodeTrail(input: string): Trail {
   const parsed = encodingFromMapUrl(input);
   let trail: Trail;
   try {
-    trail = parsed.code.startsWith(TRAIL_PREFIX)
-      ? readTrail(decodeTrailToken(parsed.code))
-      : readTrail(trailFromFrames(decodeLegacyCode(parsed.code)));
+    if (!parsed.code.startsWith(TRAIL_PREFIX)) throw invalidMapUrl();
+    trail = readTrail(decodeTrailToken(parsed.code));
   } catch {
     throw invalidMapUrl();
   }

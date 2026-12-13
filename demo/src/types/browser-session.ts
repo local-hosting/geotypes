@@ -7,7 +7,7 @@ export type TrailmarkCodec = 'link' | 'binary';
 
 export type TrailmarkCodecChoice = {
   active: TrailmarkCodec | null;
-  /** The map as a `wsr5` trail link. */
+  /** The map as a `trail1` trail link. */
   link: string;
   /** Hex of the trail token: codec id plus payload, the LoRa frame body. */
   binary: string;

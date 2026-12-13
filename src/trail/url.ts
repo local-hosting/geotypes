@@ -2,20 +2,23 @@
  * A map link is `map://<region>.<country>/<token>`, as in `map://ny.us/…`.
  * The country is a domain country code such as `us` or `ca`.
  * Places without a local region keep a continent host (`na`, `eu`, …) and an H3 cell.
- * The token's first byte selects the codec: 1–4 are camera recordings, 5 is a waypoint trail.
+ * The token's first byte is the trail codec id, 1, matching the `trail1.` code.
  * Older links `map://<country>/<region>/<token>`, `map://<cell>/<token>`,
  * and `map://<continent>.<cell>/<token>` still open.
  */
 
 import type { MapUrlEncoding, Waypoint } from '../types/trail.js';
+import { TRAIL_PREFIX } from './codec.js';
 import { decodeBase64Url, encodeBase64Url } from './bytes.js';
 import { continentOf, hasRegion, outerScopeCell, regionForWaypoints } from './host.js';
 
 const MAP_PREFIX = 'map://';
 const CONTINENT_MARK = /^(af|as|eu|na|oc|sa)$/;
-const CODE_PATTERN = /^wsr([1-5])\.(.+)$/;
+const CODE_PATTERN = /^trail1\.(.+)$/;
+const TRAIL_CODE = /^trail1\./;
+const TRAIL_CODEC = 1;
 
-/** Wrap a `wsrN.` code in a link whose host names where the waypoints are. */
+/** Wrap a `trail1.` code in a link whose host names where the waypoints are. */
 export function toMapUrl(encoding: string, waypoints: readonly Waypoint[] = []): string {
   const code = encoding.trim();
   if (/^map:/i.test(code)) return code;
@@ -34,7 +37,7 @@ export function isMapUrl(value: string): boolean {
   try {
     const url = new URL(text);
     if (url.protocol !== 'map:') return false;
-    if (url.hostname === 'replay') return /^\/wsr[1-5]\./.test(url.pathname);
+    if (url.hostname === 'replay') return TRAIL_CODE.test(url.pathname.slice(1));
     if (url.pathname === '') return isToken(url.hostname);
     return readLocated(url) !== null;
   } catch {
@@ -48,7 +51,7 @@ export function encodingFromMapUrl(value: string): MapUrlEncoding {
   const url = readMapUrl(text);
   if (url.hostname === 'replay') {
     const code = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
-    if (!/^wsr[1-5]\./.test(code)) throw invalidMapUrl();
+    if (!TRAIL_CODE.test(code)) throw invalidMapUrl();
     return { code, scope: null, country: null, region: null };
   }
   if (url.pathname === '') return { code: codecFromToken(url.hostname), scope: null, country: null, region: null };
@@ -105,13 +108,11 @@ function dottedCell(hostname: string): string | null {
 }
 
 function mapToken(encoding: string): string {
-  const match = CODE_PATTERN.exec(encoding);
-  const codec = match?.[1];
-  const payload = match?.[2];
-  if (!codec || !payload) throw invalidMapUrl();
+  const payload = CODE_PATTERN.exec(encoding)?.[1];
+  if (!payload) throw invalidMapUrl();
   const body = decodeBase64Url(payload);
   const bytes = new Uint8Array(body.length + 1);
-  bytes[0] = Number(codec);
+  bytes[0] = TRAIL_CODEC;
   bytes.set(body, 1);
   return encodeBase64Url(bytes);
 }
@@ -119,8 +120,8 @@ function mapToken(encoding: string): string {
 function codecFromToken(token: string): string {
   const bytes = decodeToken(token);
   const codec = bytes[0];
-  if (bytes.length < 2 || codec === undefined || codec < 1 || codec > 5) throw invalidMapUrl();
-  return `wsr${codec}.${encodeBase64Url(bytes.subarray(1))}`;
+  if (bytes.length < 2 || codec !== TRAIL_CODEC) throw invalidMapUrl();
+  return TRAIL_PREFIX + encodeBase64Url(bytes.subarray(1));
 }
 
 function readMapUrl(text: string): URL {

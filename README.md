@@ -15,7 +15,7 @@ src/taxonomy/               Slug normalizing and ref resolution
 src/crosswalk/              Brand, format, Maki, and schema.org lookups
 src/archetype/              Place scaffolds and archetype axes
 src/diagram/                Taxonomy diagram model
-src/trail/                  map:// trails: wsr5 codec, waypoint sources, link hosts; legacy/ reads wsr1–wsr4
+src/trail/                  map:// trails: the trail1 codec, waypoint sources, link hosts
 src/generated/              `yarn sync` output and the H3 → region table (do not edit)
 tools/sync/                 Data → src/generated
 tools/proto/, tools/category/  Maintenance CLIs (`yarn proto`, `yarn category`)
@@ -55,5 +55,5 @@ import { createTrail, decodeTrail, trailToUrl } from '@local-hosting/trailmark/t
 
 const trail = createTrail(geojson, { id: 'tour', stepMs: 800 }); // GeoJSON, [lng, lat], cameras, markers
 const url = trailToUrl(trail); // map://ny.us/…
-decodeTrail(url); // also opens older wsr1–wsr4 camera links
+decodeTrail(url);
 ```
