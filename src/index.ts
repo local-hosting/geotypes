@@ -5,6 +5,8 @@ export {
 } from './brand-crosswalk.js';
 export { normalizeGeotypeSlug, resolveGeotypeSlug } from './normalize.js';
 export { geotypeSlugForMapping } from './format-mapping.js';
+export { makiIconForGeotypeRef, makiIconForSlug } from './maki.js';
+export { MAKI_ICON_BY_SLUG } from './generated/maki-icons.js';
 export {
   GEOTYPE_SLUGS,
   type GeotypeSlug,

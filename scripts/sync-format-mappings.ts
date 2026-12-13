@@ -18,6 +18,7 @@ const PROVIDER_CATEGORY_KEYS = new Set([
   'esri',
   'schemaOrg',
   'foursquare',
+  'maki',
 ]);
 
 type FeatureRow = { name?: string; mappings?: Record<string, unknown> };
