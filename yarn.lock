@@ -301,8 +301,8 @@ __metadata:
     "@types/node": "npm:^24.10.1"
     axios: "npm:^1.12.2"
     commander: "npm:^14.0.0"
+    h3-js: "npm:^4.3.0"
     js-yaml: "npm:^4.1.0"
-    nanoid: "npm:^5.1.6"
     tsx: "npm:^4.20.5"
     typescript: "npm:^5.9.3"
     vite: "npm:^8.3.8"
@@ -953,6 +953,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"h3-js@npm:^4.3.0":
+  version: 4.5.0
+  resolution: "h3-js@npm:4.5.0"
+  checksum: 10c0/93138b438bc7b50578c6cd6d17e6486ecf3e21438f41d39bd54935591196d50096ae4028cb90e3ae81a3a54035106a189e0cdf9fe0b252f45fbe4f8b10e9fa5d
+  languageName: node
+  linkType: hard
+
 "has-symbols@npm:^1.0.3, has-symbols@npm:^1.1.0":
   version: 1.1.0
   resolution: "has-symbols@npm:1.1.0"
@@ -1187,15 +1194,6 @@ __metadata:
   bin:
     nanoid: bin/nanoid.cjs
   checksum: 10c0/856e8bf3bddb959d65997bd94908be030dbc5e6ed88fb3af2a638e51d1938f4d4f454c7c7231aba340775224f88b8cfd3ce1693c70471bfd05f5b6a2227c0c1e
-  languageName: node
-  linkType: hard
-
-"nanoid@npm:^5.1.6":
-  version: 5.1.16
-  resolution: "nanoid@npm:5.1.16"
-  bin:
-    nanoid: bin/nanoid.js
-  checksum: 10c0/04b4f96237f5639716da0e98f453361b313bebaf458bb67dea2d384724fc8b3340a28f032a4373052150bcf3b801d122e291d81ae4fc522969f55c134f4401a3
   languageName: node
   linkType: hard
 

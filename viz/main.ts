@@ -7,8 +7,8 @@ import {
   type DiagramSceneNode,
 } from '@westlane/isocanvas';
 
-import { buildGeotypeTaxonomyDiagramArtboards } from '../src/places/taxonomy-diagram.js';
-import type { GeotypeKind, PlaceArchetype } from '../src/places/types/place-layout.js';
+import { buildGeotypeTaxonomyDiagramArtboards } from '../src/diagram/taxonomy-diagram.js';
+import type { GeotypeKind, PlaceArchetype } from '../src/types/place-layout.js';
 import {
   buildTaxonomyVizDiagramScene,
   TAXONOMY_VIZ_ARTBOARD_USER_SIZE,

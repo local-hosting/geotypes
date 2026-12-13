@@ -6,15 +6,15 @@ import { defineConfig } from 'vite';
 import {
   isocanvasViteResolveAlias,
   resolveIsometricPackageEntry,
-} from '../scripts/isocanvas-vite-alias.mjs';
-import { resolveIsocanvasRoot } from '../scripts/resolve-isocanvas-root.mjs';
+} from './isocanvas-alias.mjs';
+import { resolveIsocanvasRoot } from './isocanvas-root.mjs';
 
 const vizRoot = path.dirname(fileURLToPath(import.meta.url));
-const geotypesRoot = path.join(vizRoot, '..');
+const packageRoot = path.join(vizRoot, '..');
 const isocanvasRoot = resolveIsocanvasRoot();
-const isometricEntry = resolveIsometricPackageEntry(geotypesRoot);
+const isometricEntry = resolveIsometricPackageEntry(packageRoot);
 
-const fsAllow = [vizRoot, geotypesRoot];
+const fsAllow = [vizRoot, packageRoot];
 if (isocanvasRoot) {
   fsAllow.push(isocanvasRoot);
 }

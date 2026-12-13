@@ -14,7 +14,7 @@ function mapPort(): TrailmarkMapPort {
     isReplayUrl: (url) => url.startsWith('map://'),
     codec: (url) => {
       if (!url.startsWith('map://')) return null;
-      return { active: 'snapshot', snapshot: url, packed: `${url}.packed`, binary: '01020304' };
+      return { active: null, link: `${url}.trail`, binary: '01020304' };
     },
     iconSeed: (url) => `seed:${url}`,
     color: () => '#336699',
@@ -55,7 +55,7 @@ describe('browser session', () => {
     assert.equal(state.url, 'map://trip');
     assert.equal(state.iconSeed, 'seed:map://trip');
     assert.equal(state.bytes, 'map://trip'.length);
-    assert.equal(state.codec?.snapshotLabel, `Snapshot ${'map://trip'.length}`);
+    assert.equal(state.codec?.linkLabel, `Link ${'map://trip.trail'.length}`);
     assert.equal(state.codec?.binaryLabel, 'Binary 4');
     assert.equal(state.status, '');
     assert.deepEqual(state.route?.points, [[1, 2], [4, 5]]);
@@ -139,14 +139,14 @@ describe('browser session', () => {
   it('switches codec text without reopening the track', () => {
     const session = createBrowserSession(mapPort());
     session.dispatch({ type: 'url.replace', url: 'map://trip' });
-    session.dispatch({ type: 'codec.choose', codec: 'packed' });
+    session.dispatch({ type: 'codec.choose', codec: 'link' });
     const state = session.getState();
-    assert.equal(state.url, 'map://trip.packed');
+    assert.equal(state.url, 'map://trip.trail');
     assert.equal(state.camera?.generation, 1);
     assert.equal(state.playback.run, 1);
   });
 
-  it('shows packed hex in the bar and keeps the open map', () => {
+  it('shows trail hex in the bar and keeps the open map', () => {
     const session = createBrowserSession(mapPort());
     session.dispatch({ type: 'url.replace', url: 'map://trip' });
     session.dispatch({ type: 'codec.choose', codec: 'binary' });
@@ -156,8 +156,8 @@ describe('browser session', () => {
     assert.equal(shown.codec?.active, 'binary');
     assert.equal(shown.iconSeed, 'seed:map://trip');
     assert.equal(shown.camera?.generation, 1);
-    session.dispatch({ type: 'codec.choose', codec: 'packed' });
-    assert.equal(session.getState().url, 'map://trip.packed');
+    session.dispatch({ type: 'codec.choose', codec: 'link' });
+    assert.equal(session.getState().url, 'map://trip.trail');
     assert.equal(session.getState().camera?.generation, 1);
   });
 

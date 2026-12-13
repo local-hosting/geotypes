@@ -8,8 +8,8 @@ import {
   type ArtboardUserSize,
 } from '@westlane/isocanvas/layout';
 
-import type { GeotypeTaxonomyDiagramCategory } from '../src/places/taxonomy-diagram.js';
-import { vizTaxonomyPlaceLabelTwoLines } from '../src/places/viz/taxonomy-label-format.js';
+import type { GeotypeTaxonomyDiagramCategory } from '../src/diagram/taxonomy-diagram.js';
+import { vizTaxonomyPlaceLabelTwoLines } from '../src/diagram/taxonomy-label-format.js';
 
 export const TAXONOMY_VIZ_ARTBOARD_USER_SIZE: ArtboardUserSize =
   artboardUserSizeFromIso216Series(17, {
@@ -27,7 +27,7 @@ export const TAXONOMY_VIZ_LATTICE_DIVISIONS = Math.max(
 /** Thin iso stack layers (see isocanvas card-stack demo). */
 const PLACE_STACK_LAYER_HEIGHT_ISO = userPxToIsoUnits(6);
 
-export { vizTaxonomyPlaceLabelTwoLines } from '../src/places/viz/taxonomy-label-format.js';
+export { vizTaxonomyPlaceLabelTwoLines } from '../src/diagram/taxonomy-label-format.js';
 
 export type TaxonomyCubeColors = NonNullable<DiagramSceneNode['cubeFaceColors']>;
 

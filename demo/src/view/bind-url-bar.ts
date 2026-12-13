@@ -112,7 +112,7 @@ export function bindUrlBar(browser: HTMLElement, session: TrailmarkBrowserSessio
 }
 
 function isCodec(kind: string | undefined): kind is TrailmarkCodec {
-  return kind === 'snapshot' || kind === 'packed' || kind === 'binary';
+  return kind === 'link' || kind === 'binary';
 }
 
 function paintCodec(browser: HTMLElement, state: TrailmarkBrowserState): void {
@@ -129,8 +129,7 @@ function paintCodec(browser: HTMLElement, state: TrailmarkBrowserState): void {
 }
 
 function codecButtonLabel(kind: TrailmarkCodec, state: TrailmarkBrowserState): string {
-  if (kind === 'snapshot') return state.codec?.snapshotLabel ?? 'Snapshot';
-  if (kind === 'packed') return state.codec?.packedLabel ?? 'Packed';
+  if (kind === 'link') return state.codec?.linkLabel ?? 'Link';
   return state.codec?.binaryLabel ?? 'Binary';
 }
 
