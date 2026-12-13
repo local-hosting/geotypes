@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **`@local-hosting/trailmark/trail`**: a trail is an ordered list of waypoints (position, optional time, geotype, label, view hints, props). `createTrail` accepts GeoJSON, coordinates, markers, and cameras; `trailToUrl` / `decodeTrail` write and read `map://` links (new `trail1` codec, geotypes as catalog acronyms); `trailToBytes` gives the radio frame body. `trail1` is the only code a `map://` link carries, with codec byte 1. Adds `h3-js` as a dependency
+- The `demo/` browser depends on the published `@local-hosting/waystone` package and imports only its public exports
+- **`@local-hosting/trailmark/trail`**: a trail is an ordered list of waypoints (position, optional time, geotype, label, view hints, props). `createTrail` accepts GeoJSON, coordinates, markers, and cameras; `trailToUrl` / `decodeTrail` write and read `map://` links (new `tm1` codec, geotypes as catalog acronyms); `trailToBytes` gives the radio frame body. `tm1` is the only code a `map://` link carries, with codec byte 1. Adds `h3-js` as a dependency
 - Source, data, and tooling regrouped by concern (`data/catalog/`, `data/crosswalk/`, `proto/generated/`, `tools/`); published subpaths are unchanged
 
 ## 0.3.0

@@ -10,11 +10,18 @@
   "license": "MPL-2.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
     "test": "node --experimental-strip-types --test src/session/*.test.ts src/view/*.test.ts src/*.test.ts",
     "check": "yarn test && yarn build"
   },
+  "dependencies": {
+    "@local-hosting/logger": "^0.1.10",
+    "@local-hosting/waystone": "^0.5.7",
+    "@maptiler/sdk": "^5.0.0"
+  },
   "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
     "vite": "^8.3.8"
   }
 }

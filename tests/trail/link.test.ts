@@ -5,10 +5,10 @@ import { createTrail, decodeTrail, encodeTrail, trailFromBytes, trailToBytes, tr
 const INVALID = 'Map link encoding is invalid';
 
 describe('trail links', () => {
-  it('decodes a bare trail1 code and a map:// url to the same trail', () => {
+  it('decodes a bare tm1 code and a map:// url to the same trail', () => {
     const trail = createTrail([[-74.006, 40.7128], [-73.99, 40.73]], { id: 'demo', stepMs: 800 });
     const code = encodeTrail(trail);
-    expect(code.startsWith('trail1.')).toBe(true);
+    expect(code.startsWith('tm1.')).toBe(true);
     expect(decodeTrail(code)).toEqual(trail);
     expect(decodeTrail(trailToUrl(trail))).toEqual(trail);
   });
@@ -30,6 +30,7 @@ describe('trail links', () => {
     expect(bytes[0]).toBe(1);
     expect(trailFromBytes(bytes)).toEqual(trail);
     expect(() => trailFromBytes(new Uint8Array([4, ...bytes.subarray(1)]))).toThrow(INVALID);
-    expect(() => decodeTrail('trail1.%%%')).toThrow(INVALID);
+    expect(() => decodeTrail('tm1.%%%')).toThrow(INVALID);
+    expect(() => decodeTrail('trail1.abc')).toThrow(INVALID);
   });
 });

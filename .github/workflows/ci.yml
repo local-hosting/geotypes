@@ -38,9 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           parent="$(dirname "${GITHUB_WORKSPACE}")"
-          # The demo imports replay helpers that are on this branch until they land on dev.
-          git clone --depth 1 --branch feat/replay https://github.com/local-hosting/waystone.git "${parent}/waystone"
-      - name: Install waystone
+          # The demo renders with waystone; dev carries the exports it imports until they are published.
+          git clone --depth 1 --branch dev https://github.com/local-hosting/waystone.git "${parent}/waystone"
+      - name: Build waystone
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           YARN_NPM_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -48,6 +48,16 @@ jobs:
           set -euo pipefail
           cd "$(dirname "${GITHUB_WORKSPACE}")/waystone"
           yarn install --immutable
-          yarn generate:tsconfig-paths
+          yarn build
+          # Public pull requests skip package scripts, so the self link is created here.
+          yarn link-self
       - run: yarn install --immutable
+      # Until waystone publishes the exports the demo imports, stand the sibling build in for the package.
+      - name: Use the sibling waystone build
+        run: |
+          set -euo pipefail
+          # The demo workspace keeps its own node_modules copy of the package.
+          rm -rf demo/node_modules/@local-hosting/waystone node_modules/@local-hosting/waystone
+          mkdir -p demo/node_modules/@local-hosting
+          ln -s "$(dirname "${GITHUB_WORKSPACE}")/waystone" demo/node_modules/@local-hosting/waystone
       - run: yarn check:demo

@@ -16,7 +16,7 @@ const trail: Trail = {
   ],
 };
 
-describe('trail1 codec', () => {
+describe('tm1 codec', () => {
   it('round-trips every waypoint field', () => {
     expect(readTrail(decodeTrailPayload(encodeTrailPayload(trail)))).toEqual(trail);
   });
@@ -29,8 +29,8 @@ describe('trail1 codec', () => {
     expect(new TextDecoder().decode(bytes)).not.toContain('cafe');
   });
 
-  it('starts tokens with the trail1 prefix and rejects trailing bytes', () => {
-    expect(encodeTrailToken(trail).startsWith('trail1.')).toBe(true);
+  it('starts tokens with the tm1 prefix and rejects trailing bytes', () => {
+    expect(encodeTrailToken(trail).startsWith('tm1.')).toBe(true);
     const padded = new Uint8Array([...encodeTrailPayload(trail), 0]);
     expect(() => decodeTrailPayload(padded)).toThrow('trailing bytes');
   });

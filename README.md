@@ -15,7 +15,7 @@ src/taxonomy/               Slug normalizing and ref resolution
 src/crosswalk/              Brand, format, Maki, and schema.org lookups
 src/archetype/              Place scaffolds and archetype axes
 src/diagram/                Taxonomy diagram model
-src/trail/                  map:// trails: the trail1 codec, waypoint sources, link hosts
+src/trail/                  map:// trails: the tm1 codec, waypoint sources, link hosts
 src/generated/              `yarn sync` output and the H3 → region table (do not edit)
 tools/sync/                 Data → src/generated
 tools/proto/, tools/category/  Maintenance CLIs (`yarn proto`, `yarn category`)

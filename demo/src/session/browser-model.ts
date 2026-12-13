@@ -1,4 +1,4 @@
-import { brightenHex } from '../../../../waystone/src/core/utils/color/index.ts';
+import { brightenHex } from '@local-hosting/waystone/core';
 import type { TrailmarkCameraMotion, TrailmarkCameraStop, TrailmarkMapPort, TrailmarkUrlEffect } from '../types/browser-session.ts';
 
 export const PLAYBACK_STEP_MS = 900;

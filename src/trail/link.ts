@@ -8,7 +8,7 @@ import { encodingFromMapUrl, invalidMapUrl, toMapUrl } from './url.js';
 
 const TRAIL_CODEC = 1;
 
-/** `trail1.` code for a trail. */
+/** `tm1.` code for a trail. */
 export function encodeTrail(trail: Trail): string {
   return encodeTrailToken(readTrail(trail));
 }
@@ -19,7 +19,7 @@ export function trailToUrl(trail: Trail): string {
   return toMapUrl(encodeTrailToken(valid), valid.waypoints);
 }
 
-/** A trail from a `map://` link or a bare `trail1.` code. */
+/** A trail from a `map://` link or a bare `tm1.` code. */
 export function decodeTrail(input: string): Trail {
   const parsed = encodingFromMapUrl(input);
   let trail: Trail;
