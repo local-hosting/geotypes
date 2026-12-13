@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { vizTaxonomyPlaceLabelTwoLines } from '../src/viz/taxonomy-label-format.js';
+import { vizTaxonomyPlaceLabelTwoLines } from '../src/places/viz/taxonomy-label-format.js';
 
 describe('vizTaxonomyPlaceLabelTwoLines', () => {
   it('splits on spaces into two balanced lines when there are two or more words', () => {

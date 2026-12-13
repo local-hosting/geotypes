@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { MAKI_ICON_BY_SLUG } from '../src/generated/maki-icons.js';
-import { makiIconForGeotypeRef, makiIconForSlug } from '../src/maki.js';
+import { MAKI_ICON_BY_SLUG } from '../src/places/generated/maki-icons.js';
+import { makiIconForGeotypeRef, makiIconForSlug } from '../src/places/maki.js';
 
-describe('@local-hosting/geotypes maki crosswalk', () => {
+describe('@local-hosting/trailmark/places maki crosswalk', () => {
   it('maps roadside slugs to Maki icon names', () => {
     expect(MAKI_ICON_BY_SLUG.gas_station).toBe('fuel');
     expect(MAKI_ICON_BY_SLUG.cafe).toBe('cafe');

@@ -1,23 +1,23 @@
 {
-  "name": "@local-hosting/geotypes",
-  "version": "0.2.0",
+  "name": "@local-hosting/trailmark",
+  "version": "0.3.0",
   "packageManager": "yarn@4.18.1",
-  "description": "Open POI taxonomy registry (YAML / proto) and runtime slugs",
+  "description": "Geolocation reference: place taxonomy (geotypes) and the map:// wire format",
   "license": "MPL-2.0",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/local-hosting/geotypes.git"
+    "url": "git+https://github.com/local-hosting/trailmark.git"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
     "access": "restricted"
   },
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
+    "./places": {
+      "types": "./dist/places/index.d.ts",
+      "import": "./dist/places/index.js",
+      "default": "./dist/places/index.js"
     },
     "./generated/geospatial": {
       "types": "./generated/geospatial_pb.d.ts",
@@ -30,7 +30,6 @@
       "default": "./generated/tags_pb.js"
     }
   },
-  "types": "./dist/index.d.ts",
   "scripts": {
     "verify:toolchain": "node scripts/verify-toolchain.mjs",
     "build": "tsc -p tsconfig.build.json",
@@ -52,8 +51,7 @@
     "viz": "vite --config viz/vite.config.ts"
   },
   "dependencies": {
-    "@bufbuild/protobuf": "^2.6.0",
-    "js-yaml": "^4.1.0"
+    "@bufbuild/protobuf": "^2.6.0"
   },
   "files": [
     "dist",
@@ -67,6 +65,7 @@
     "@types/node": "^24.10.1",
     "axios": "^1.12.2",
     "commander": "^14.0.0",
+    "js-yaml": "^4.1.0",
     "nanoid": "^5.1.6",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",

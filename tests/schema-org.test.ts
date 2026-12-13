@@ -4,10 +4,10 @@ import {
   schemaOrgTypeForSlug,
   schemaOrgUriForGeotypeRef,
   schemaOrgUriForSlug,
-} from '../src/schema-org.js';
-import { SCHEMA_ORG_TYPE_BY_SLUG } from '../src/generated/provider-categories.js';
+} from '../src/places/schema-org.js';
+import { SCHEMA_ORG_TYPE_BY_SLUG } from '../src/places/generated/provider-categories.js';
 
-describe('@local-hosting/geotypes schema.org crosswalk', () => {
+describe('@local-hosting/trailmark/places schema.org crosswalk', () => {
   it('exports synced schema.org types for headline slugs', () => {
     expect(Object.keys(SCHEMA_ORG_TYPE_BY_SLUG).length).toBeGreaterThanOrEqual(20);
     expect(SCHEMA_ORG_TYPE_BY_SLUG.airport).toBe('Airport');
