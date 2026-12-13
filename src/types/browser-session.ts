@@ -51,6 +51,15 @@ export type TrailmarkMapPort = {
   cellAt(lat: number, lng: number, zoom: number): string;
   /** The same map with every frame in this theme, or null when the link cannot be rewritten. */
   themedUrl(url: string, theme: string): string | null;
+  /**
+   * The same map at this camera.
+   * `stop` is the frame whose center moves; null keeps every center and sets zoom.
+   */
+  cameraUrl(
+    url: string,
+    camera: { lat: number; lng: number; zoom: number },
+    stop: number | null,
+  ): string | null;
 };
 
 export type TrailmarkRoute = {
@@ -113,7 +122,9 @@ export type TrailmarkBrowserIntent =
   | { type: 'codec.choose'; codec: TrailmarkCodec }
   | { type: 'playback.step' }
   | { type: 'playback.clock'; now: number }
-  | { type: 'pad.edit'; field: TrailmarkPadField; value: string };
+  | { type: 'pad.edit'; field: TrailmarkPadField; value: string }
+  /** The map framed a route. Notes follow that camera; the view does not move again. */
+  | { type: 'camera.frame'; lat: number; lng: number; zoom: number };
 
 export type TrailmarkBrowserListener = (state: TrailmarkBrowserState) => void;
 

@@ -30,8 +30,14 @@ function mapPort(): TrailmarkMapPort {
     cellAt: (lat, lng, zoom) => `${lat},${lng},${zoom}`,
     themedUrl: (url, theme) => {
       if (theme !== 'light' && theme !== 'dark') return null;
-      const base = url.split('?')[0] ?? url;
+      const base = url.split('?')[0]?.split('#')[0] ?? url;
       return theme === 'light' ? base : `${base}?theme=dark`;
+    },
+    cameraUrl: (url, camera, stop) => {
+      if (!Number.isFinite(camera.zoom)) return null;
+      const base = url.split('#')[0]?.split('?')[0] ?? url;
+      const place = stop == null ? '' : `/${stop}/${camera.lng},${camera.lat}`;
+      return `${base}#zoom=${camera.zoom}${place}`;
     },
   };
 }
@@ -210,6 +216,7 @@ describe('browser session', () => {
     assert.equal(state.camera?.lng, 4);
     assert.equal(state.pad.lines.find((line) => line.name === 'stop')?.value, '2');
     session.dispatch({ type: 'pad.edit', field: 'zoom', value: '9' });
+    assert.equal(session.getState().url, 'map://trip#zoom=9');
     session.dispatch({ type: 'pad.edit', field: 'h3', value: 'cell' });
     session.dispatch({ type: 'pad.edit', field: 'scope', value: 'cell' });
     state = session.getState();
@@ -220,6 +227,7 @@ describe('browser session', () => {
     assert.equal(state.camera?.lng, 8);
     assert.equal(state.pad.lines.find((line) => line.name === 'scope')?.value, 'cell');
     assert.equal(state.pad.lines.find((line) => line.name === 'h3')?.value, '9,8,9');
+    assert.equal(state.url, 'map://trip#zoom=9/1/8,9');
   });
 
   it('replaces the address when the theme changes', () => {
@@ -246,6 +254,32 @@ describe('browser session', () => {
     assert.equal(state.route?.color, '#336699');
   });
 
+  it('records the framed camera and steps zoom from that view', () => {
+    const session = createBrowserSession(mapPort());
+    session.dispatch({ type: 'url.replace', url: 'map://trip' });
+    const opened = session.getState();
+    session.dispatch({ type: 'camera.frame', lat: 3.5, lng: 2.25, zoom: 7.25 });
+    let state = session.getState();
+    assert.equal(state.camera?.generation, opened.camera?.generation);
+    assert.equal(state.camera?.motion, 'fit');
+    assert.equal(state.playback.running, true);
+    assert.equal(state.camera?.lat, 3.5);
+    assert.equal(state.camera?.lng, 2.25);
+    assert.equal(state.camera?.zoom, 7.25);
+    assert.equal(state.pad.lines.find((line) => line.name === 'zoom')?.value, '7.25');
+    assert.equal(state.url, 'map://trip#zoom=7.25');
+    session.dispatch({ type: 'camera.frame', lat: Number.NaN, lng: 1, zoom: 4 });
+    session.dispatch({ type: 'pad.edit', field: 'zoom', value: '8' });
+    state = session.getState();
+    assert.equal(state.camera?.lat, 3.5);
+    assert.equal(state.camera?.lng, 2.25);
+    assert.equal(state.camera?.zoom, 8);
+    assert.equal(state.camera?.motion, 'fly');
+    assert.equal(state.playback.running, false);
+    assert.equal(state.url, 'map://trip#zoom=8');
+    assert.deepEqual(session.takeEffects().map((effect) => effect.name), ['trailmark:url:input']);
+  });
+
   it('rejects a pad edit that is not a choice or a number', () => {
     const session = createBrowserSession(mapPort());
     session.dispatch({ type: 'url.replace', url: 'map://trip' });
@@ -253,6 +287,7 @@ describe('browser session', () => {
     session.dispatch({ type: 'pad.edit', field: 'zoom', value: 'far' });
     session.dispatch({ type: 'pad.edit', field: 'h3', value: 'nope' });
     const state = session.getState();
+    assert.equal(state.url, 'map://trip');
     assert.equal(state.camera?.zoom, 3);
     assert.equal(state.camera?.lat, 2);
     assert.equal(state.camera?.generation, before);
@@ -265,5 +300,23 @@ describe('browser session', () => {
     assert.throws(() => session.getState(), /removed/);
     assert.throws(() => session.dispatch({ type: 'url.submit' }), /removed/);
     session.remove();
+  });
+
+  it('writes a framed zoom into the address and keeps the stops', () => {
+    const session = createBrowserSession(mapPort());
+    session.dispatch({ type: 'url.replace', url: 'map://trip' });
+    session.dispatch({ type: 'camera.frame', lat: 3.5, lng: 2.25, zoom: 11.5 });
+    const framed = session.getState();
+    assert.equal(framed.url, 'map://trip#zoom=11.5');
+    assert.equal(framed.camera?.motion, 'fit');
+    assert.equal(framed.playback.running, true);
+    assert.equal(framed.route?.points.length, 2);
+    session.dispatch({ type: 'pad.edit', field: 'stop', value: '2' });
+    session.dispatch({ type: 'camera.frame', lat: 9, lng: 8, zoom: 12 });
+    const moved = session.getState();
+    assert.equal(moved.url, 'map://trip#zoom=12/1/8,9');
+    assert.deepEqual(moved.route?.points, [[1, 2], [8, 9]]);
+    assert.equal(moved.pad.lines.find((line) => line.name === 'zoom')?.value, '12');
+    assert.equal(moved.pad.lines.find((line) => line.name === 'h3')?.value, '9,8,12');
   });
 });

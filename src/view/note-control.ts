@@ -11,12 +11,12 @@ const controls = {
   zoom: 'step',
 } as const satisfies Record<TrailmarkPadField, NoteControl>;
 
-/** How a note line is edited. Pairs are named alternates. Steps are whole numbers. */
+/** How a note line is edited. Pairs are named alternates. Steps move by one within their bounds. */
 export function noteControl(field: TrailmarkPadField): NoteControl {
   return controls[field];
 }
 
-/** Next whole number inside the choice bounds, or null when the step does not move. */
+/** Next number inside the choice bounds, or null when the step does not move. */
 export function stepTo(value: string, choices: readonly string[], delta: -1 | 1): string | null {
   const numbers = choices.flatMap((choice) => {
     const number = Number(choice);
@@ -25,7 +25,10 @@ export function stepTo(value: string, choices: readonly string[], delta: -1 | 1)
   if (numbers.length === 0) return null;
   const current = Number(value);
   if (!Number.isFinite(current)) return null;
-  const next = Math.min(Math.max(...numbers), Math.max(Math.min(...numbers), Math.round(current) + delta));
+  const min = Math.min(...numbers);
+  const max = Math.max(...numbers);
+  const stepped = Math.min(max, Math.max(min, current + delta));
+  const next = Math.round(stepped * 10000) / 10000;
   const text = String(next);
   return text === value.trim() ? null : text;
 }

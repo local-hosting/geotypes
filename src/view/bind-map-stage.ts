@@ -1,10 +1,13 @@
 import { geotypeForStop } from '../../../waystone/src/core/utils/logistics/stop-geotype.ts';
-import type { TrailmarkBrowserSession, TrailmarkBrowserState } from '../types/browser-session.ts';
+import type { TrailmarkBrowserSession, TrailmarkBrowserState, TrailmarkCameraMotion } from '../types/browser-session.ts';
 import { publishPlayback } from './url-events.ts';
 
 type WayMap = HTMLElement & {
   flyTo: (lat: number, lng: number, zoom?: number) => void;
   jumpTo: (lat: number, lng: number, zoom?: number) => void;
+  on?: (event: 'moveend', handler: () => void) => () => void;
+  getCenter?: () => { lat: number; lng: number } | undefined;
+  getZoom?: () => number | undefined;
   setBounds?: (
     bbox: [number, number, number, number],
     options?: { padding?: number; maxZoom?: number; duration?: number },
@@ -24,7 +27,11 @@ export type MapStage = {
   remove: () => void;
 };
 
-/** Paint the map from session state and run the playback clock. */
+/**
+ * Paint the map from session state.
+ * The session bumps the camera generation when the map should move.
+ * A settled map reports its camera and the session does not move it again.
+ */
 export function bindMapStage(browser: HTMLElement, session: TrailmarkBrowserSession): MapStage {
   const map = browser.querySelector('#trailmark-map');
   const status = browser.querySelector('#trailmark-status');
@@ -41,6 +48,10 @@ export function bindMapStage(browser: HTMLElement, session: TrailmarkBrowserSess
   let timer = 0;
   let frame = 0;
 
+  const releaseFit = (token: string): void => {
+    if (fitted === token) fitted = '';
+  };
+
   const paint = (): void => {
     const state = session.getState();
     status.textContent = state.status;
@@ -49,17 +60,19 @@ export function bindMapStage(browser: HTMLElement, session: TrailmarkBrowserSess
       theme = state.theme;
       stage.setTheme?.(state.theme);
     }
-    if ((state.route?.points.length ?? 0) >= 2) {
-      fitted = fitRoute(stage, state, fitted, (token) => {
-        if (fitted === token) fitted = '';
-      });
-    } else {
-      fitted = '';
-      if (state.camera && state.camera.generation !== generation) {
-        generation = state.camera.generation;
-        const move = state.camera.motion === 'fly' ? stage.flyTo : stage.jumpTo;
-        move.call(stage, state.camera.lat, state.camera.lng, state.camera.zoom);
+    const pointCount = state.route?.points.length ?? 0;
+    if (state.camera && state.camera.generation !== generation) {
+      const camera = state.camera;
+      generation = camera.generation;
+      if (camera.motion === 'fit' && pointCount >= 2) {
+        fitted = fitRoute(stage, state, fitted, releaseFit);
+      } else {
+        const call = cameraCall(stage, camera.motion);
+        call.call(stage, camera.lat, camera.lng, camera.zoom);
+        fitted = '';
       }
+    } else if (pointCount < 2) {
+      fitted = '';
     }
     publishPlaybackChange(browser, state, playbackKey);
     playbackKey = playbackStamp(state);
@@ -99,11 +112,21 @@ export function bindMapStage(browser: HTMLElement, session: TrailmarkBrowserSess
     frame = 0;
   };
 
+  const onMoveEnd = (): void => {
+    const center = stage.getCenter?.();
+    const zoom = stage.getZoom?.();
+    if (!center || zoom == null) return;
+    if (!Number.isFinite(center.lat) || !Number.isFinite(center.lng) || !Number.isFinite(zoom)) return;
+    session.dispatch({ type: 'camera.frame', lat: center.lat, lng: center.lng, zoom });
+  };
+
+  const stopMove = stage.on?.('moveend', onMoveEnd);
   const unsubscribe = session.subscribe(paint);
   paint();
 
   return {
     remove() {
+      stopMove?.();
       unsubscribe();
       stopClock();
     },
@@ -173,6 +196,20 @@ function paintLine(
   }
   if (route.getAttribute('progress') !== String(state.route.progress)) route.progress = state.route.progress;
   return next;
+}
+
+function cameraCall(stage: WayMap, motion: TrailmarkCameraMotion): WayMap['flyTo'] {
+  switch (motion) {
+    case 'jump':
+      return stage.jumpTo;
+    case 'fly':
+    case 'fit':
+      return stage.flyTo;
+    default: {
+      const unreachable: never = motion;
+      throw new Error(`Unknown camera motion: ${String(unreachable)}`);
+    }
+  }
 }
 
 /** Frame every stop. One stop has no span, so the camera visits it on its own. */

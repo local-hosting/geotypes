@@ -15,7 +15,8 @@ describe('note control', () => {
   it('steps whole numbers inside the offered bounds', () => {
     const zoom = ['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
     assert.equal(stepTo('12', zoom, 1), '13');
-    assert.equal(stepTo('12.4', zoom, -1), '11');
+    assert.equal(stepTo('12.4', zoom, -1), '11.4');
+    assert.equal(stepTo('11.5143', zoom, 1), '12.5143');
     assert.equal(stepTo('2', zoom, -1), null);
     assert.equal(stepTo('18', zoom, 1), null);
     assert.equal(stepTo('far', zoom, 1), null);
