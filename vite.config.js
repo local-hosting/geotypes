@@ -12,6 +12,27 @@ const root = dirname(fileURLToPath(import.meta.url));
 const waystone = resolve(root, '../waystone');
 const waystoneExports = JSON.parse(readFileSync(resolve(waystone, 'package.json'), 'utf8')).exports;
 
+const DIST_TO_SRC = [
+  ['src/core/dist/esm/', 'src/core/'],
+  ['src/ui/dist/esm/', 'src/ui/'],
+  ['src/env/dist/esm/', 'src/env/src/'],
+  ['src/service/dist/esm/', 'src/service/src/'],
+  ['src/h3/dist/esm/', 'src/h3/src/'],
+  ['src/providers/foursquare/dist/esm/', 'src/providers/foursquare/src/'],
+  ['src/crosswalk/dist/esm/', 'src/crosswalk/src/'],
+];
+
+function sourceForBuiltExport(relative) {
+  const normalized = relative.replace(/^\.\//, '');
+  for (const [dist, src] of DIST_TO_SRC) {
+    if (!normalized.startsWith(dist) || !normalized.endsWith('.js')) continue;
+    const rel = normalized.slice(dist.length).replace(/\.js$/, '.ts');
+    const candidate = resolve(waystone, src, rel);
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
 function waystonePackageResolve() {
   return {
     name: 'waystone-package-resolve',
@@ -25,7 +46,7 @@ function waystonePackageResolve() {
       const relative = entry.import || entry.default || entry.development;
       if (typeof relative !== 'string') return null;
       const file = resolve(waystone, relative);
-      return existsSync(file) ? file : null;
+      return existsSync(file) ? file : sourceForBuiltExport(relative);
     },
   };
 }
