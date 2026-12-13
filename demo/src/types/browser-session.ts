@@ -3,13 +3,13 @@
  * Vanilla DOM, React, and Vue all subscribe to this state and dispatch intents.
  */
 
-export type TrailmarkCodec = 'snapshot' | 'packed' | 'binary';
+export type TrailmarkCodec = 'link' | 'binary';
 
 export type TrailmarkCodecChoice = {
   active: TrailmarkCodec | null;
-  snapshot: string;
-  packed: string;
-  /** Hex of the packed token: codec id plus payload, the LoRa frame body. */
+  /** The map as a `wsr5` trail link. */
+  link: string;
+  /** Hex of the trail token: codec id plus payload, the LoRa frame body. */
   binary: string;
 };
 
@@ -70,8 +70,7 @@ export type TrailmarkRoute = {
 };
 
 export type TrailmarkCodecState = TrailmarkCodecChoice & {
-  snapshotLabel: string;
-  packedLabel: string;
+  linkLabel: string;
   binaryLabel: string;
 };
 

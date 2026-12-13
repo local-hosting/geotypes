@@ -100,12 +100,7 @@ function codecState(choice: ReturnType<TrailmarkMapPort['codec']>): TrailmarkCod
   if (!choice) return null;
   return {
     ...choice,
-    snapshotLabel: codecLabel('Snapshot', choice.snapshot),
-    packedLabel: codecLabel('Packed', choice.packed),
+    linkLabel: choice.link ? `Link ${choice.link.length}` : 'Link',
     binaryLabel: choice.binary ? `Binary ${choice.binary.length / 2}` : 'Binary',
   };
-}
-
-function codecLabel(name: string, url: string): string {
-  return url ? `${name} ${url.length}` : name;
 }

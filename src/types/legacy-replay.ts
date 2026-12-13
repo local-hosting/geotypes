@@ -1,6 +1,6 @@
 /**
- * `map://` replay wire model: a time-ordered series of view frames.
- * Shapes stay structural so map runtimes can pass their own camera and layer documents.
+ * Frame model behind `wsr1`–`wsr4` links: camera recordings, decoded into trails.
+ * Internal to the legacy decoder; new links carry waypoints (`./trail.ts`).
  */
 
 export const MAP_REPLAY_TRACK_VERSION = 1;
@@ -63,20 +63,4 @@ export type MapReplayTrack = {
   mapId: string;
   frames: MapReplayFrame[];
   ease?: MapReplayEase;
-};
-
-export type MapReplayInput = MapReplayTrack | string;
-
-export type MapUrlEncoding = {
-  code: string;
-  scope: string | null;
-  /** Country-code label when the host is a region domain such as `ny.us`. */
-  country: string | null;
-  region: string | null;
-};
-
-export type MapRegion = {
-  /** Country-code label, the same two letters as a domain such as `us` or `ca`. */
-  country: string;
-  code: string;
 };

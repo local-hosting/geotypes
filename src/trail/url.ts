@@ -2,36 +2,39 @@
  * A map link is `map://<region>.<country>/<token>`, as in `map://ny.us/…`.
  * The country is a domain country code such as `us` or `ca`.
  * Places without a local region keep a continent host (`na`, `eu`, …) and an H3 cell.
- * The token's first byte selects the replay codec.
+ * The token's first byte selects the codec: 1–4 are camera recordings, 5 is a waypoint trail.
  * Older links `map://<country>/<region>/<token>`, `map://<cell>/<token>`,
  * and `map://<continent>.<cell>/<token>` still open.
  */
 
-import type { MapReplayFrame, MapUrlEncoding } from '../types/replay.js';
-import { hasRegion, outerMapScopeCell, regionForFrames } from './map-host.js';
+import type { MapUrlEncoding, Waypoint } from '../types/trail.js';
+import { decodeBase64Url, encodeBase64Url } from './bytes.js';
+import { continentOf, hasRegion, outerScopeCell, regionForWaypoints } from './host.js';
 
 const MAP_PREFIX = 'map://';
 const CONTINENT_MARK = /^(af|as|eu|na|oc|sa)$/;
+const CODE_PATTERN = /^wsr([1-5])\.(.+)$/;
 
-export function toMapUrl(encoding: string, frames: readonly MapReplayFrame[] = []): string {
+/** Wrap a `wsrN.` code in a link whose host names where the waypoints are. */
+export function toMapUrl(encoding: string, waypoints: readonly Waypoint[] = []): string {
   const code = encoding.trim();
   if (/^map:/i.test(code)) return code;
   const token = mapToken(code);
-  const scope = outerMapScopeCell(frames);
-  const place = regionForFrames(frames);
+  const place = regionForWaypoints(waypoints);
   if (place) return `${MAP_PREFIX}${place.code}.${place.country}/${token}`;
-  const mark = continentMark(frames);
-  if (!scope) return `${MAP_PREFIX}${token}`;
-  return mark ? `${MAP_PREFIX}${mark}/${scope}/${token}` : `${MAP_PREFIX}${scope}/${token}`;
+  const scope = outerScopeCell(waypoints);
+  const first = waypoints[0];
+  if (!scope || !first) return `${MAP_PREFIX}${token}`;
+  return `${MAP_PREFIX}${continentOf(first.position)}/${scope}/${token}`;
 }
 
-export function isMapReplayUrl(value: string): boolean {
+export function isMapUrl(value: string): boolean {
   const text = value.trim();
   if (!/^map:\/\//i.test(text)) return false;
   try {
     const url = new URL(text);
     if (url.protocol !== 'map:') return false;
-    if (url.hostname === 'replay') return /^\/wsr[1-4]\./.test(url.pathname);
+    if (url.hostname === 'replay') return /^\/wsr[1-5]\./.test(url.pathname);
     if (url.pathname === '') return isToken(url.hostname);
     return readLocated(url) !== null;
   } catch {
@@ -39,18 +42,18 @@ export function isMapReplayUrl(value: string): boolean {
   }
 }
 
-export function replayEncodingFromMapUrl(value: string): MapUrlEncoding {
+export function encodingFromMapUrl(value: string): MapUrlEncoding {
   const text = value.trim();
   if (!/^map:/i.test(text)) return { code: text, scope: null, country: null, region: null };
   const url = readMapUrl(text);
   if (url.hostname === 'replay') {
     const code = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
-    if (!/^wsr[1-4]\./.test(code)) throw invalid();
+    if (!/^wsr[1-5]\./.test(code)) throw invalidMapUrl();
     return { code, scope: null, country: null, region: null };
   }
   if (url.pathname === '') return { code: codecFromToken(url.hostname), scope: null, country: null, region: null };
   const located = readLocated(url);
-  if (!located) throw invalid();
+  if (!located) throw invalidMapUrl();
   return {
     code: codecFromToken(located.token),
     scope: located.cell,
@@ -101,35 +104,11 @@ function dottedCell(hostname: string): string | null {
   return cell;
 }
 
-function continentMark(frames: readonly MapReplayFrame[]): string | null {
-  const center = frames[0]?.camera.center;
-  if (!center) return null;
-  return continentOf(center[0], center[1]);
-}
-
-/** Rough continent of a camera center, for the address bar. */
-function continentOf(lng: number, lat: number): string {
-  if (lng < -25) return lat >= 12 ? 'na' : 'sa';
-  if (lat <= -10 && lng >= 110) return 'oc';
-  if (lat >= 36 && lng < 40) return 'eu';
-  if (lng > -20 && lng < 52 && lat < 37 && !(lng > 34 && lat > 12)) return 'af';
-  return 'as';
-}
-
-function readCell(hostname: string): string | null {
-  const dot = hostname.indexOf('.');
-  if (dot === -1) return isCell(hostname) ? hostname : null;
-  const mark = hostname.slice(0, dot);
-  const cell = hostname.slice(dot + 1);
-  if (!CONTINENT_MARK.test(mark) || !isCell(cell)) return null;
-  return cell;
-}
-
 function mapToken(encoding: string): string {
-  const match = /^wsr([1-4])\.(.+)$/.exec(encoding);
+  const match = CODE_PATTERN.exec(encoding);
   const codec = match?.[1];
   const payload = match?.[2];
-  if (!codec || !payload) throw invalid();
+  if (!codec || !payload) throw invalidMapUrl();
   const body = decodeBase64Url(payload);
   const bytes = new Uint8Array(body.length + 1);
   bytes[0] = Number(codec);
@@ -140,7 +119,7 @@ function mapToken(encoding: string): string {
 function codecFromToken(token: string): string {
   const bytes = decodeToken(token);
   const codec = bytes[0];
-  if (bytes.length < 2 || codec === undefined || codec < 1 || codec > 4) throw invalid();
+  if (bytes.length < 2 || codec === undefined || codec < 1 || codec > 5) throw invalidMapUrl();
   return `wsr${codec}.${encodeBase64Url(bytes.subarray(1))}`;
 }
 
@@ -149,18 +128,18 @@ function readMapUrl(text: string): URL {
   try {
     url = new URL(text);
   } catch {
-    throw invalid();
+    throw invalidMapUrl();
   }
-  if (url.protocol !== 'map:') throw invalid();
+  if (url.protocol !== 'map:') throw invalidMapUrl();
   return url;
 }
 
 function decodeToken(token: string): Uint8Array {
-  if (!isToken(token)) throw invalid();
+  if (!isToken(token)) throw invalidMapUrl();
   try {
     return decodeBase64Url(token);
   } catch {
-    throw invalid();
+    throw invalidMapUrl();
   }
 }
 
@@ -172,19 +151,6 @@ function isToken(value: string): boolean {
   return /^[A-Za-z0-9_-]+$/.test(value);
 }
 
-function invalid(): Error {
-  return new Error('Replay playback encoding is invalid');
-}
-
-function encodeBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-function decodeBase64Url(value: string): Uint8Array {
-  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+export function invalidMapUrl(): Error {
+  return new Error('Map link encoding is invalid');
 }

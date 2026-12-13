@@ -1,4 +1,4 @@
-import type { MapReplayFrame, MapReplayTrack } from '../types/replay.js';
+import type { MapReplayFrame, MapReplayTrack } from '../../types/legacy-replay.js';
 
 const LNG_SCALE = 1e7;
 const ZOOM_SCALE = 1e3;

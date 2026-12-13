@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeMapReplayPlayback, encodeMapReplayPacked } from '../../src/replay.js';
+import { decodeLegacyCode } from '../../../src/trail/legacy/frames.js';
+import { encodeMapReplayPacked } from '../../../src/trail/legacy/packed.js';
 
 describe('wsr4 packed encoding', () => {
   it('packs a long cruise into a shorter wsr4 string', () => {
     const source = 'wsr2.CAESBGRlbW8aJAiI8bC0pjQQg-zorAgYyMz-vgIgoIMBKIBLMM9LWgVsaWdodBoMCKABELuHiwEY3u0RGgwIoAEQraydARiVpwYaDAigARDjuoIBGLz3GhoMCKABEOTnBhjmn4MBGgsIoAEQ6IkHGLrHeRoLCKABEJG6cxjcl1oaCwigARCHunQYnKlZGgsIoAEQgYpbGIS2ZhoLCKABEM-_YRjU-F8aCwigARD_xH4Y9oNOGgsIoAEQy-B5GNTjVBoLCKABEK-WehikylMaCwigARC9qEIY2Kd2GgsIoAEQ_55gGNrfZhoLCKABENXGcRiKpVcaDAigARCB8IcBGKbBOxoLCKABEKvBZRiI-VYaCwigARDrgGsYpNJbGgsIoAEQv8g5GNTRdhoMCKABEJ2RGhjUr4ABGgsIoAEQnaYmGLKqfxoMCKABEKiSBBighoMBGgsIoAEQ3eolGIz3dxoMCKABEKGSlgEYvKsmGgwIoAEQmZCeARje_xMaDAigARDZ5pABGOWdCxoLCKABEO__bhj41kkaCwigARC3nFIY4q5xGgsIoAEQtfVRGJjHcRoLCKABEIuvTxiE5nIaCwigARCfo1MY-MNwGgsIoAEQraVLGLq9cxoLCKABENusTRjmh3MaCwigARCdgV0Y_rVnGgsIoAEQkapfGJbHYRoLCKABEPeTchi6tQgaCwigARCnl1wYv7c9GgsIoAEQt7F0GKrzSRoLCKABEIPCXxiStGQaCwigARCX4kIYhJRoGgsIoAEQz-0tGPLHAhoLCN4zEISjMxjr-woaJQirARCDozMY7PsKQhgIj5zD2ggQhpH40gIYy_q-wggg0vXq5QIaKQiBjxwQwbdrGJaqGiCrBEIYCO-W794IEPC07tECGOed3MEIIL6T4OgCGiAIlgsgzw9CGAj5oOvyCBC2i8HKAhjprsW4CCDklYL4Ag';
-    const track = decodeMapReplayPlayback(source);
+    const track = decodeLegacyCode(source);
     const encoded = encodeMapReplayPacked(track);
     expect(encoded.startsWith('wsr4.')).toBe(true);
     expect(encoded.length).toBeLessThan(source.length / 2);
-    const decoded = decodeMapReplayPlayback(encoded);
+    const decoded = decodeLegacyCode(encoded);
     expect(decoded.mapId).toBe('demo');
     expect(decoded.frames).toHaveLength(track.frames.length);
     decoded.frames.forEach((frame, index) => {
@@ -28,6 +29,6 @@ describe('wsr4 packed encoding', () => {
         expect(frame.viewport).toBeNull();
       }
     });
-    expect(() => decodeMapReplayPlayback('wsr4.%%%')).toThrow('Replay playback encoding is invalid');
+    expect(() => decodeLegacyCode('wsr4.%%%')).toThrow('Replay playback encoding is invalid');
   });
 });

@@ -1,8 +1,8 @@
 import { cellToLatLng, gridDisk, latLngToCell } from 'h3-js';
 
-import type { MapReplayEase, MapReplayFrame, MapReplayTrack } from '../types/replay.js';
-import { MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../types/replay.js';
-import { pathResolutionFromZoom } from './cells.js';
+import type { MapReplayEase, MapReplayFrame, MapReplayTrack } from '../../types/legacy-replay.js';
+import { MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/legacy-replay.js';
+import { pathResolutionFromZoom } from '../host.js';
 
 const PATH_VERSION = 1;
 const STATIC_FLAG = 1;

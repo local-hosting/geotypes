@@ -1,68 +1,43 @@
-import type { MapReplayFrame, MapReplayInput, MapReplayTrack } from '../types/replay.js';
+/**
+ * `wsr1`–`wsr4` camera recordings: frozen formats that older `map://` links still use.
+ * They decode into trails; new links are written as `wsr5` trails.
+ */
+
+import type { MapReplayFrame, MapReplayTrack } from '../../types/legacy-replay.js';
 import {
   MAP_REPLAY_ENCODING_PREFIX,
   MAP_REPLAY_PACKED_PREFIX,
   MAP_REPLAY_PATH_PREFIX,
   MAP_REPLAY_TRACK_VERSION,
-} from '../types/replay.js';
+} from '../../types/legacy-replay.js';
+import { TRAIL_VERSION, type Trail, type Waypoint } from '../../types/trail.js';
+import { decodeBase64Url, encodeBase64Url } from '../bytes.js';
 import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary.js';
 import { decodeMapReplayPath } from './h3-path.js';
-import { framesUseRegion, scopeCellCovers } from './map-host.js';
-import { replayEncodingFromMapUrl } from './map-url.js';
 import { decodeMapReplayPacked } from './packed.js';
 
 const MAP_REPLAY_JSON_ENCODING_PREFIX = 'wsr1.';
 
-export function emptyMapReplayTrack(mapId = ''): MapReplayTrack {
-  return { version: MAP_REPLAY_TRACK_VERSION, mapId, frames: [] };
-}
-
-export function cloneMapReplayTrack(track: MapReplayTrack): MapReplayTrack {
+/** One waypoint per frame: the camera center, its pose as the view, and any selection as props. */
+export function trailFromFrames(track: MapReplayTrack): Trail {
+  const theme = track.frames[0]?.theme;
   return {
-    version: track.version,
-    mapId: track.mapId,
-    frames: track.frames.map((frame) => cloneMapReplayFrame(frame)),
+    version: TRAIL_VERSION,
+    id: track.mapId,
+    waypoints: track.frames.map(waypointFromFrame),
     ...(track.ease ? { ease: track.ease } : {}),
+    ...(theme ? { theme } : {}),
   };
 }
 
-export function appendMapReplayFrame(
-  track: MapReplayTrack,
-  frame: MapReplayFrame,
-  maxFrames: number,
-): MapReplayTrack {
-  const frames = track.frames.concat(frame);
-  const trimmed = frames.length > maxFrames ? frames.slice(frames.length - maxFrames) : frames;
-  return { ...track, frames: trimmed };
-}
-
-export function mapReplayIndexAt(frames: readonly MapReplayFrame[], at: number): number {
-  if (!Number.isFinite(at) || frames.length === 0 || at < frames[0].at) return -1;
-  let lo = 0;
-  let hi = frames.length - 1;
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2);
-    if (frames[mid].at <= at) lo = mid;
-    else hi = mid - 1;
-  }
-  return lo;
-}
-
-export function mapReplayFrameAt(
-  frames: readonly MapReplayFrame[],
-  at: number,
-): MapReplayFrame | null {
-  const index = mapReplayIndexAt(frames, at);
-  return index < 0 ? null : frames[index];
-}
-
-export function replayFrameGapMs(
-  current: MapReplayFrame,
-  next: MapReplayFrame,
-  speed: number,
-  elapsedMs: number,
-): number {
-  return Math.max(0, (next.at - current.at) / speed - elapsedMs);
+function waypointFromFrame(frame: MapReplayFrame): Waypoint {
+  const { center, zoom, pitch, bearing } = frame.camera;
+  return {
+    position: [center[0], center[1]],
+    at: frame.at,
+    view: { zoom, pitch, bearing },
+    ...(frame.selection ? { props: { selection: structuredClone(frame.selection) } } : {}),
+  };
 }
 
 export function readMapReplayTrack(value: unknown): MapReplayTrack {
@@ -94,20 +69,8 @@ export function encodeMapReplayTrack(track: MapReplayTrack): string {
   return MAP_REPLAY_ENCODING_PREFIX + encodeBase64Url(encodeReplayTrackBytes(readMapReplayTrack(track)));
 }
 
-export function decodeMapReplayPlayback(input: MapReplayInput): MapReplayTrack {
-  if (typeof input !== 'string') return readMapReplayTrack(input);
-  const parsed = replayEncodingFromMapUrl(input);
-  const track = decodeReplayEncoding(parsed.code);
-  if (parsed.country && parsed.region && !framesUseRegion(parsed.country, parsed.region, track.frames)) {
-    throw new Error('Replay playback encoding is invalid');
-  }
-  if (parsed.scope && !scopeCellCovers(parsed.scope, track.frames)) {
-    throw new Error('Replay playback encoding is invalid');
-  }
-  return track;
-}
-
-function decodeReplayEncoding(text: string): MapReplayTrack {
+/** Frames from a bare `wsr1`–`wsr4` code (or the bare JSON and base64 forms before prefixes). */
+export function decodeLegacyCode(text: string): MapReplayTrack {
   if (text.startsWith('{')) return parseMapReplayTrack(text);
   if (text.startsWith(MAP_REPLAY_JSON_ENCODING_PREFIX)) {
     return decodeJsonPayload(text.slice(MAP_REPLAY_JSON_ENCODING_PREFIX.length));
@@ -240,19 +203,6 @@ function invalidEncoding(error: unknown): Error {
   return new Error('Replay playback encoding is invalid');
 }
 
-function encodeBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-function decodeBase64Url(value: string): Uint8Array {
-  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
-
-export function cloneMapReplayFrame(frame: MapReplayFrame): MapReplayFrame {
+function cloneMapReplayFrame(frame: MapReplayFrame): MapReplayFrame {
   return structuredClone(frame);
 }

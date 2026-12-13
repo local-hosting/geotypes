@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  decodeMapReplayPlayback,
-  encodeMapReplayPacked,
+  decodeLegacyCode,
   encodeMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
-} from '../../src/replay.js';
+} from '../../../src/trail/legacy/frames.js';
+import { encodeMapReplayPacked } from '../../../src/trail/legacy/packed.js';
 
 describe('map replay track encoding', () => {
   it('packs steps into a smaller binary track and still reads the json encoding', () => {
@@ -41,12 +41,12 @@ describe('map replay track encoding', () => {
     const json = serializeMapReplayTrack(track);
     expect(encoded.startsWith('wsr2.')).toBe(true);
     expect(encoded.length).toBeLessThan(json.length);
-    expect(decodeMapReplayPlayback(encoded)).toEqual(track);
+    expect(decodeLegacyCode(encoded)).toEqual(track);
     const legacy = `wsr1.${btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')}`;
-    expect(decodeMapReplayPlayback(legacy)).toEqual(track);
+    expect(decodeLegacyCode(legacy)).toEqual(track);
 
     const packed = encodeMapReplayPacked(track);
-    const decoded = decodeMapReplayPlayback(packed);
+    const decoded = decodeLegacyCode(packed);
     expect(packed.startsWith('wsr4.')).toBe(true);
     expect(decoded.frames[0]?.selection).toEqual(track.frames[0]?.selection);
     expect(decoded.frames[0]?.layers).toEqual(track.frames[0]?.layers);

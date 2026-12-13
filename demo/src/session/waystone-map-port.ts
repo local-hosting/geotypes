@@ -1,22 +1,16 @@
 import { routeHex } from '../../../../waystone/src/core/utils/logistics/route-hex.ts';
 import { coordinatesToH3, h3ResolutionFromZoom, h3ToCoordinates } from '@local-hosting/waystone/h3';
-import {
-  compactH3CellId,
-  decodeMapReplayPlayback,
-  encodeMapReplayPacked,
-  encodeMapReplayTrack,
-  expandH3CellId,
-  isMapReplayUrl,
-  replayEncodingFromMapUrl,
-  toMapUrl,
-} from '../../../src/replay.ts';
+import { compactH3CellId, decodeTrail, expandH3CellId, isMapUrl, trailToUrl, type Trail, type Waypoint } from '../../../src/trail.ts';
 import { mapCodecChoice, mapIconSeed } from '../codec-url.ts';
 import type { TrailmarkMapPort } from '../types/browser-session.ts';
+
+/** Zoom for a waypoint that carries no view hint. */
+const DEFAULT_ZOOM = 12;
 
 /** Waystone-backed map reads for the browser session. */
 export const waystoneMapPort: TrailmarkMapPort = {
   isReplayUrl(url) {
-    return isMapReplayUrl(url);
+    return isMapUrl(url);
   },
   codec(url) {
     return mapCodecChoice(url);
@@ -28,11 +22,12 @@ export const waystoneMapPort: TrailmarkMapPort = {
     return routeHex(seed).color;
   },
   frames(url) {
-    return decodeMapReplayPlayback(url).frames.map((frame) => ({
-      lng: frame.camera.center[0],
-      lat: frame.camera.center[1],
-      zoom: frame.camera.zoom,
-      theme: frame.theme,
+    const trail = decodeTrail(url);
+    return trail.waypoints.map((point) => ({
+      lng: point.position[0],
+      lat: point.position[1],
+      zoom: zoomOf(point),
+      theme: trail.theme ?? 'light',
     }));
   },
   scope(url) {
@@ -61,50 +56,44 @@ export const waystoneMapPort: TrailmarkMapPort = {
   },
   themedUrl(url, theme) {
     if (theme !== 'light' && theme !== 'dark') return null;
-    return withFrames(url, (frames) => {
-      if (frames.every((frame) => frame.theme === theme)) return frames;
-      return frames.map((frame) => ({ ...frame, theme }));
-    });
+    return withTrail(url, (trail) => (trail.theme === theme ? trail : { ...trail, theme }));
   },
   cameraUrl(url, camera, stop) {
     if (!Number.isFinite(camera.zoom) || camera.zoom < 0 || camera.zoom > 24) return null;
     if (stop != null && (!Number.isInteger(stop) || stop < 0)) return null;
     if (stop != null && (!Number.isFinite(camera.lat) || !Number.isFinite(camera.lng))) return null;
-    return withFrames(url, (frames) => {
-      if (stop != null && stop >= frames.length) return frames;
-      if (frames.every((frame, index) => sameCamera(frame, camera, stop === index))) return frames;
-      return frames.map((frame, index) => {
-        const center = stop === index ? [camera.lng, camera.lat] as [number, number] : frame.camera.center;
-        return { ...frame, camera: { ...frame.camera, center, zoom: camera.zoom } };
-      });
+    return withTrail(url, (trail) => {
+      const points = trail.waypoints;
+      if (stop != null && stop >= points.length) return trail;
+      if (points.every((point, index) => sameCamera(point, camera, stop === index))) return trail;
+      const waypoints = points.map((point, index): Waypoint => ({
+        ...point,
+        position: stop === index ? [camera.lng, camera.lat] : point.position,
+        view: { ...point.view, zoom: camera.zoom },
+      }));
+      return { ...trail, waypoints };
     });
   },
 };
 
-type ReplayFrames = ReturnType<typeof decodeMapReplayPlayback>['frames'];
+function zoomOf(point: Waypoint): number {
+  return point.view?.zoom ?? DEFAULT_ZOOM;
+}
 
-function sameCamera(
-  frame: ReplayFrames[number],
-  camera: { lat: number; lng: number; zoom: number },
-  moveCenter: boolean,
-): boolean {
-  const zoom = Math.round(frame.camera.zoom * 1000) === Math.round(camera.zoom * 1000);
+function sameCamera(point: Waypoint, camera: { lat: number; lng: number; zoom: number }, moveCenter: boolean): boolean {
+  const zoom = Math.round(zoomOf(point) * 1000) === Math.round(camera.zoom * 1000);
   if (!moveCenter) return zoom;
-  const lng = Math.round(frame.camera.center[0] * 1e5) === Math.round(camera.lng * 1e5);
-  const lat = Math.round(frame.camera.center[1] * 1e5) === Math.round(camera.lat * 1e5);
+  const lng = Math.round(point.position[0] * 1e5) === Math.round(camera.lng * 1e5);
+  const lat = Math.round(point.position[1] * 1e5) === Math.round(camera.lat * 1e5);
   return zoom && lng && lat;
 }
 
-function withFrames(url: string, edit: (frames: ReplayFrames) => ReplayFrames): string | null {
+function withTrail(url: string, edit: (trail: Trail) => Trail): string | null {
   try {
-    const track = decodeMapReplayPlayback(url);
-    if (track.frames.length === 0) return null;
-    const frames = edit(track.frames);
-    if (frames === track.frames) return url.trim();
-    const next = { ...track, frames };
-    const code = replayEncodingFromMapUrl(url).code;
-    const encoding = code.startsWith('wsr4.') ? encodeMapReplayPacked(next) : encodeMapReplayTrack(next);
-    return toMapUrl(encoding, frames);
+    const trail = decodeTrail(url);
+    if (trail.waypoints.length === 0) return null;
+    const next = edit(trail);
+    return next === trail ? url.trim() : trailToUrl(next);
   } catch {
     return null;
   }

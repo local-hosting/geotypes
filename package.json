@@ -2,7 +2,7 @@
   "name": "@local-hosting/trailmark",
   "version": "0.3.0",
   "packageManager": "yarn@4.18.1",
-  "description": "Geolocation reference: place taxonomy (geotypes) and the map:// replay codec",
+  "description": "Geolocation reference: place taxonomy (geotypes) and map:// waypoint trails",
   "license": "MPL-2.0",
   "type": "module",
   "workspaces": [
@@ -22,10 +22,10 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./replay": {
-      "types": "./dist/replay.d.ts",
-      "import": "./dist/replay.js",
-      "default": "./dist/replay.js"
+    "./trail": {
+      "types": "./dist/trail.d.ts",
+      "import": "./dist/trail.js",
+      "default": "./dist/trail.js"
     },
     "./generated/geospatial": {
       "types": "./proto/generated/geospatial_pb.d.ts",

@@ -1,5 +1,5 @@
-import type { MapReplayFrame, MapReplayTrack } from '../types/replay.js';
-import { MAP_REPLAY_PACKED_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../types/replay.js';
+import type { MapReplayFrame, MapReplayTrack } from '../../types/legacy-replay.js';
+import { MAP_REPLAY_PACKED_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/legacy-replay.js';
 
 const PACKED_VERSION = 1;
 const LNG_SCALE = 1e5;

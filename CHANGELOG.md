@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **`@local-hosting/trailmark/replay`**: the `map://` replay codec (wsr2/wsr3/wsr4 tokens, region and scope-cell link hosts), moved here from waystone with identical output; adds `h3-js` as a dependency
+- **`@local-hosting/trailmark/trail`**: a trail is an ordered list of waypoints (position, optional time, geotype, label, view hints, props). `createTrail` accepts GeoJSON, coordinates, markers, and cameras; `trailToUrl` / `decodeTrail` write and read `map://` links (new `wsr5` codec, geotypes as catalog acronyms); `trailToBytes` gives the radio frame body. Older `wsr1`–`wsr4` camera links, moved here from waystone, still decode as trails. Adds `h3-js` as a dependency
 - Source, data, and tooling regrouped by concern (`data/catalog/`, `data/crosswalk/`, `proto/generated/`, `tools/`); published subpaths are unchanged
 
 ## 0.3.0
