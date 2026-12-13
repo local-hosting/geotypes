@@ -38,8 +38,8 @@ jobs:
         run: |
           set -euo pipefail
           parent="$(dirname "${GITHUB_WORKSPACE}")"
-          # The demo renders with waystone; feat/replay carries the exports it imports until they land on dev.
-          git clone --depth 1 --branch feat/replay https://github.com/local-hosting/waystone.git "${parent}/waystone"
+          # The demo renders with waystone; dev carries the exports it imports until they are published.
+          git clone --depth 1 --branch dev https://github.com/local-hosting/waystone.git "${parent}/waystone"
       - name: Build waystone
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
