@@ -1,4 +1,5 @@
-import { isLand, landCellCount, landPoint } from './land-masses.ts';
+import { isLand } from './land-masses.ts';
+import { STUMBLE_PLACES } from './stumble-places.ts';
 
 /** One camera stop on a stumbled route. */
 export type StumbleStop = {
@@ -10,16 +11,22 @@ export type StumbleStop = {
 
 const MIN_STOPS = 1;
 const MAX_STOPS = 6;
+const MIN_ZOOM = 9;
+const MAX_ZOOM = 12;
+/** Step length at MAX_ZOOM. Each zoom level out doubles it so a fitted route lands near the stop zoom. */
+const BASE_STEP = 0.015;
+const STEP_SPREAD = 0.05;
 
-/** A short walk on land. The same random sequence always walks the same route. */
+/** A short walk on land out of a city. The same random sequence always walks the same route. */
 export function stumbleStops(random: () => number = Math.random): StumbleStop[] {
   const count = MIN_STOPS + Math.floor(random() * (MAX_STOPS - MIN_STOPS + 1));
   const theme = random() < 0.5 ? 'light' : 'dark';
-  const origin = landPoint(Math.floor(random() * landCellCount));
-  let { lng, lat } = origin;
+  const place = STUMBLE_PLACES[Math.floor(random() * STUMBLE_PLACES.length)];
+  if (!place) throw new Error('stumble place is missing');
+  let [, lng, lat] = place;
   let heading = random() * Math.PI * 2;
-  const step = 0.015 + random() * 0.05;
-  const zoom = 12 + Math.floor(random() * 4);
+  const zoom = MIN_ZOOM + Math.floor(random() * (MAX_ZOOM - MIN_ZOOM + 1));
+  const step = (BASE_STEP + random() * STEP_SPREAD) * 2 ** (MAX_ZOOM - zoom);
   const stops: StumbleStop[] = [];
   for (let index = 0; index < count; index += 1) {
     stops.push({ lng: round5(lng), lat: round5(lat), zoom, theme });
