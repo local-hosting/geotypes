@@ -3,6 +3,7 @@ import { publishPlayback } from './url-events.ts';
 
 type WayMap = HTMLElement & {
   flyTo: (lat: number, lng: number, zoom?: number) => void;
+  setTheme?: (name: 'light' | 'dark') => void;
 };
 
 type WayRoute = HTMLElement & {
@@ -24,6 +25,7 @@ export function bindMapStage(browser: HTMLElement, session: TrailmarkBrowserSess
   }
   const stage = map as WayMap;
   let drawn = '';
+  let theme = '';
   let generation = 0;
   let playbackKey = '';
   let activeRun = -1;
@@ -35,6 +37,10 @@ export function bindMapStage(browser: HTMLElement, session: TrailmarkBrowserSess
     status.textContent = state.status;
     paintRoute(stage, state, drawn);
     drawn = routeKey(state);
+    if ((state.theme === 'light' || state.theme === 'dark') && state.theme !== theme) {
+      theme = state.theme;
+      stage.setTheme?.(state.theme);
+    }
     if (state.camera && state.camera.generation !== generation) {
       generation = state.camera.generation;
       stage.flyTo(state.camera.lat, state.camera.lng, state.camera.zoom);

@@ -22,6 +22,8 @@ function mapPort(): TrailmarkMapPort {
       if (url.includes('empty')) return [];
       return stops;
     },
+    scope: () => 'cell',
+    cellCenter: (cell) => (cell === 'cell' ? { lat: 9, lng: 8 } : null),
   };
 }
 
@@ -151,6 +153,38 @@ describe('browser session', () => {
     assert.equal(session.getState().status, 'Map URL could not be opened');
     assert.equal(session.getState().route, null);
     assert.equal(session.getState().playback.running, false);
+  });
+
+  it('edits a pad value and stops the cruise', () => {
+    const session = createBrowserSession(mapPort());
+    session.dispatch({ type: 'url.replace', url: 'map://trip' });
+    session.dispatch({ type: 'pad.edit', field: 'stop', value: '2' });
+    let state = session.getState();
+    assert.equal(state.playback.running, false);
+    assert.equal(state.camera?.lng, 4);
+    assert.equal(state.pad.lines.find((line) => line.name === 'stop')?.value, '2');
+    session.dispatch({ type: 'pad.edit', field: 'zoom', value: '9' });
+    session.dispatch({ type: 'pad.edit', field: 'lat', value: '12 N' });
+    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'dark' });
+    session.dispatch({ type: 'pad.edit', field: 'theme', value: 'nope' });
+    session.dispatch({ type: 'pad.edit', field: 'scope', value: 'cell' });
+    state = session.getState();
+    assert.equal(state.theme, 'dark');
+    assert.equal(state.camera?.zoom, 9);
+    assert.equal(state.camera?.lat, 9);
+    assert.equal(state.camera?.lng, 8);
+    assert.equal(state.pad.lines.find((line) => line.name === 'scope')?.value, 'cell');
+  });
+
+  it('rejects a pad edit that is not a choice or a number', () => {
+    const session = createBrowserSession(mapPort());
+    session.dispatch({ type: 'url.replace', url: 'map://trip' });
+    const before = session.getState().camera?.generation;
+    session.dispatch({ type: 'pad.edit', field: 'zoom', value: 'far' });
+    const state = session.getState();
+    assert.equal(state.camera?.zoom, 3);
+    assert.equal(state.camera?.generation, before);
+    assert.equal(state.playback.running, false);
   });
 
   it('removes the session', () => {

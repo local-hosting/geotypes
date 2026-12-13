@@ -1,4 +1,5 @@
 import type { TrailmarkBrowserIntent, TrailmarkCodec, TrailmarkMapPort } from '../types/browser-session.ts';
+import { applyPadEdit } from './apply-pad-intent.ts';
 import {
   advancePlaybackCamera,
   advancePlaybackClock,
@@ -41,6 +42,9 @@ export function applyBrowserIntent(
       return;
     case 'playback.clock':
       advancePlaybackClock(model, intent.now);
+      return;
+    case 'pad.edit':
+      applyPadEdit(model, intent.field, intent.value, map);
       return;
     default: {
       const unknown: never = intent;

@@ -13,6 +13,10 @@ export type BrowserModel = {
   camera: TrailmarkCameraStop | null;
   cameraIndex: number;
   cameraGeneration: number;
+  theme: string;
+  scope: string;
+  stopLimit: number;
+  shownIndex: number;
   run: number;
   running: boolean;
   startedAt: number | null;
@@ -33,6 +37,10 @@ export function createBrowserModel(): BrowserModel {
     camera: null,
     cameraIndex: 0,
     cameraGeneration: 0,
+    theme: '',
+    scope: '',
+    stopLimit: 0,
+    shownIndex: 0,
     run: 0,
     running: false,
     startedAt: null,
@@ -54,7 +62,13 @@ export function showMapUrl(model: BrowserModel, text: string, map: TrailmarkMapP
   try {
     const frames = map.frames(text);
     model.status = '';
+    model.scope = map.scope(text);
+    model.theme = frames[0]?.theme || 'light';
     if (frames.length === 0) {
+      model.frames = [];
+      model.stopLimit = 0;
+      model.route = null;
+      model.camera = null;
       stopPlayback(model);
       return;
     }
@@ -64,6 +78,8 @@ export function showMapUrl(model: BrowserModel, text: string, map: TrailmarkMapP
       points: frames.map((stop) => [stop.lng, stop.lat]),
     };
     model.frames = frames;
+    model.stopLimit = frames.length;
+    model.shownIndex = 0;
     model.camera = frames[0] ?? null;
     model.cameraGeneration += 1;
     model.cameraIndex = 1;
@@ -80,9 +96,9 @@ export function showMapUrl(model: BrowserModel, text: string, map: TrailmarkMapP
 
 /** Time-based ring. The camera interval is a separate intent. */
 export function advancePlaybackClock(model: BrowserModel, now: number): void {
-  if (!model.running || model.frames.length === 0) return;
+  if (!model.running || playbackLength(model) === 0) return;
   if (model.startedAt == null) model.startedAt = now;
-  const length = model.frames.length;
+  const length = playbackLength(model);
   const parts = Math.max(1, length - 1);
   const span = parts * PLAYBACK_STEP_MS;
   const ratio = Math.min(1, (now - model.startedAt) / span);
@@ -99,9 +115,19 @@ export function advancePlaybackClock(model: BrowserModel, now: number): void {
 
 export function advancePlaybackCamera(model: BrowserModel): void {
   if (!model.running) return;
+  if (model.cameraIndex >= playbackLength(model)) {
+    model.running = false;
+    return;
+  }
   const next = model.frames[model.cameraIndex];
   if (!next) return;
+  model.shownIndex = model.cameraIndex;
   model.camera = next;
   model.cameraGeneration += 1;
   model.cameraIndex += 1;
+}
+
+export function playbackLength(model: BrowserModel): number {
+  if (model.frames.length === 0 || model.stopLimit < 1) return 0;
+  return Math.min(model.frames.length, model.stopLimit);
 }

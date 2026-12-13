@@ -15,6 +15,21 @@ export type TrailmarkCameraStop = {
   lng: number;
   lat: number;
   zoom: number;
+  theme?: string;
+};
+
+export type TrailmarkPadField = 'theme' | 'scope' | 'stops' | 'stop' | 'lat' | 'lng' | 'zoom';
+
+export type TrailmarkPadLine = {
+  name: TrailmarkPadField;
+  value: string;
+  choices: string[];
+};
+
+export type TrailmarkPadState = {
+  /** Empty when the lines describe an open map. */
+  problem: string;
+  lines: TrailmarkPadLine[];
 };
 
 export type TrailmarkMapPort = {
@@ -24,6 +39,9 @@ export type TrailmarkMapPort = {
   color(seed: string): string;
   /** Throws when the URL is a map link that cannot be decoded. */
   frames(url: string): TrailmarkCameraStop[];
+  scope(url: string): string;
+  /** Center of a scope cell, or null when the text is not a cell. */
+  cellCenter(cell: string): { lat: number; lng: number } | null;
 };
 
 export type TrailmarkRoute = {
@@ -55,7 +73,9 @@ export type TrailmarkBrowserState = {
   copyHold: boolean;
   status: string;
   route: TrailmarkRoute | null;
+  theme: string;
   camera: (TrailmarkCameraStop & { generation: number }) | null;
+  pad: TrailmarkPadState;
   playback: TrailmarkPlaybackState;
 };
 
@@ -80,7 +100,8 @@ export type TrailmarkBrowserIntent =
   | { type: 'url.copy.release' }
   | { type: 'codec.choose'; codec: TrailmarkCodec }
   | { type: 'playback.step' }
-  | { type: 'playback.clock'; now: number };
+  | { type: 'playback.clock'; now: number }
+  | { type: 'pad.edit'; field: TrailmarkPadField; value: string };
 
 export type TrailmarkBrowserListener = (state: TrailmarkBrowserState) => void;
 
