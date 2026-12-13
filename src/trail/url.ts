@@ -2,7 +2,7 @@
  * A map link is `map://<region>.<country>/<token>`, as in `map://ny.us/…`.
  * The country is a domain country code such as `us` or `ca`.
  * Places without a local region keep a continent host (`na`, `eu`, …) and an H3 cell.
- * The token's first byte is the trail codec id, 1, matching the `trail1.` code.
+ * The token's first byte is the trail codec id, 1, matching the `tm1.` code.
  * Older links `map://<country>/<region>/<token>`, `map://<cell>/<token>`,
  * and `map://<continent>.<cell>/<token>` still open.
  */
@@ -14,11 +14,11 @@ import { continentOf, hasRegion, outerScopeCell, regionForWaypoints } from './ho
 
 const MAP_PREFIX = 'map://';
 const CONTINENT_MARK = /^(af|as|eu|na|oc|sa)$/;
-const CODE_PATTERN = /^trail1\.(.+)$/;
-const TRAIL_CODE = /^trail1\./;
+const CODE_PATTERN = /^tm1\.(.+)$/;
+const TRAIL_CODE = /^tm1\./;
 const TRAIL_CODEC = 1;
 
-/** Wrap a `trail1.` code in a link whose host names where the waypoints are. */
+/** Wrap a `tm1.` code in a link whose host names where the waypoints are. */
 export function toMapUrl(encoding: string, waypoints: readonly Waypoint[] = []): string {
   const code = encoding.trim();
   if (/^map:/i.test(code)) return code;

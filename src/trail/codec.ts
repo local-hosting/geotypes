@@ -1,5 +1,5 @@
 /**
- * `trail1.` trail token: varint fields, positions as deltas from the previous waypoint.
+ * `tm1.` trail token: varint fields, positions as deltas from the previous waypoint.
  * lng/lat × 1e6, zoom × 100, pitch/bearing × 10. Geotypes travel as catalog acronyms.
  */
 
@@ -17,7 +17,7 @@ import {
   writeVarint,
 } from './bytes.js';
 
-export const TRAIL_PREFIX = 'trail1.';
+export const TRAIL_PREFIX = 'tm1.';
 
 const EASES: readonly TrailEase[] = ['smooth', 'linear', 'in', 'out'];
 const POSITION_SCALE = 1e6;

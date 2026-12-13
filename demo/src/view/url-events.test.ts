@@ -22,7 +22,7 @@ describe('map url events', () => {
     target.addEventListener(mapUrlEvents.submit, (event) => {
       seen = (event as CustomEvent<{ url: string }>).detail.url;
     });
-    publishMapUrl(mapUrlEvents.submit, 'map://replay/trail1.abc', target);
-    assert.equal(seen, 'map://replay/trail1.abc');
+    publishMapUrl(mapUrlEvents.submit, 'map://replay/tm1.abc', target);
+    assert.equal(seen, 'map://replay/tm1.abc');
   });
 });

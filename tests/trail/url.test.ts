@@ -20,7 +20,7 @@ describe('map:// urls', () => {
     expect(decodeTrail(`map://replay/${code}`)).toEqual(decodeTrail(code));
     expect(() => decodeTrail(`map://ks.us/${token}`)).toThrow(INVALID);
     expect(() => decodeTrail(`map://832a11/${token}`)).toThrow(INVALID);
-    expect(() => decodeTrail('map://other/trail1.abc')).toThrow(INVALID);
+    expect(() => decodeTrail('map://other/tm1.abc')).toThrow(INVALID);
   });
 
   it('opens every scoped map:// url it writes', () => {

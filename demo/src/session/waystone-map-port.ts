@@ -1,4 +1,4 @@
-import { routeHex } from '../../../../waystone/src/core/utils/logistics/route-hex.ts';
+import { routeHex } from '@local-hosting/waystone/core';
 import { coordinatesToH3, h3ResolutionFromZoom, h3ToCoordinates } from '@local-hosting/waystone/h3';
 import { compactH3CellId, decodeTrail, expandH3CellId, isMapUrl, trailToUrl, type Trail, type Waypoint } from '../../../src/trail.ts';
 import { mapCodecChoice, mapIconSeed } from '../codec-url.ts';
