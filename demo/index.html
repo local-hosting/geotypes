@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trailmark</title>
+  <link rel="stylesheet" href="./src/browser.css" />
+</head>
+<body>
+  <main class="desk">
+    <section id="trailmark-browser" class="browser" data-map-url-events="trailmark:url" aria-label="Map browser">
+      <header class="chrome">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="tab">Map</div>
+        <button id="trailmark-stumble" type="button" aria-label="Stumble upon" title="Stumble upon">Stumble</button>
+      </header>
+      <form id="trailmark-urlbar" class="urlbar">
+        <span id="trailmark-favicon" class="favicon" aria-hidden="true"></span>
+        <input id="trailmark-url" class="url" aria-label="Map URL" placeholder="map://" spellcheck="false" autocomplete="off" />
+        <button id="trailmark-copy" type="button" aria-label="Copy map URL" title="Copy">
+          <svg class="clip" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 2h-4.18C14.4.84 13.3 0 12 0 10.7 0 9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"></path>
+          </svg>
+          <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
+          </svg>
+          <span id="trailmark-bytes">0 B</span>
+        </button>
+        <button id="trailmark-go" type="submit" aria-label="Go">
+          <span class="go-label">Go</span>
+          <svg class="go-progress" viewBox="0 0 32 32" aria-hidden="true">
+            <g class="go-track"></g>
+            <g class="go-value"></g>
+          </svg>
+        </button>
+      </form>
+      <p id="trailmark-status" class="status"></p>
+      <div class="page">
+        <aside id="trailmark-notes" class="notepad" aria-live="polite" aria-label="Map notes"></aside>
+        <ws-map
+          id="trailmark-map"
+          provider="maptiler"
+          lat="40.7128"
+          lng="-74.006"
+          zoom="11"
+          theme="light"
+          interactive
+          aria-label="Map for the address in the bar">
+          <ws-control-navigation position="top-right" show-zoom show-compass="false"></ws-control-navigation>
+          <ws-control-fullscreen position="top-right"></ws-control-fullscreen>
+        </ws-map>
+      </div>
+      <div class="codec" role="group" aria-label="URL encoding">
+        <button type="button" data-codec="snapshot" aria-pressed="false">Snapshot</button>
+        <button type="button" data-codec="packed" aria-pressed="false">Packed</button>
+        <button type="button" data-codec="binary" aria-pressed="false" title="Packed payload bytes for LoRa">Binary</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@ import {
   placeScaffoldForGeotypeRef,
   placeScaffoldForSlug,
   suggestBuildingImportForSlug,
-} from '../src/place-archetype.js';
+} from '../src/places/place-archetype.js';
 
 describe('placeScaffoldForSlug (map-first)', () => {
   it('maps shopping_mall to indoor_stack (stacked retail interior)', () => {

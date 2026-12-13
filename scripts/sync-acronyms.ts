@@ -1,5 +1,5 @@
 #!/usr/bin/env node --import tsx
-/** Regenerate src/generated/acronyms.ts from the venue and resource feature catalogs. */
+/** Regenerate src/places/generated/acronyms.ts from the venue and resource feature catalogs. */
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadFeatureCatalog } from './feature-catalog.ts';
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outPath = path.join(pkgRoot, 'src', 'generated', 'acronyms.ts');
+const outPath = path.join(pkgRoot, 'src', 'places', 'generated', 'acronyms.ts');
 
 type FeatureRow = { id?: string; name?: string };
 

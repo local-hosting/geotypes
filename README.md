@@ -1,6 +1,6 @@
-# @local-hosting/geotypes
+# @local-hosting/trailmark
 
-Open POI taxonomy registry — slugs, acronyms, vendor crosswalks, and a maintenance CLI.
+Geolocation reference without UI: the open POI taxonomy (formerly `@local-hosting/geotypes`) and the `map://` wire format.
 
 ## Layout
 
@@ -13,7 +13,8 @@ proto/                          geospatial.proto + tags.proto
 generated/                      protoc output (`yarn generate`)
 cli/                            Taxonomy maintenance CLI
 scripts/                        Sync helpers
-src/                            Runtime (slugs, acronyms, providers, archetypes)
+src/places/                     Taxonomy runtime (slugs, acronyms, providers, archetypes)
+demo/                           map:// browser (private workspace)
 ```
 
 ## Commands
@@ -32,11 +33,11 @@ yarn viz        # taxonomy diagram at http://localhost:5175
 
 | Subpath | Purpose |
 | --- | --- |
-| `@local-hosting/geotypes` | Slugs, acronyms, provider maps, place scaffolds |
-| `@local-hosting/geotypes/generated/*` | Protobuf modules |
+| `@local-hosting/trailmark/places` | Slugs, acronyms, provider maps, place scaffolds |
+| `@local-hosting/trailmark/generated/*` | Protobuf modules |
 
 ```typescript
-import { placeScaffoldForSlug, isAssetGeotype } from '@local-hosting/geotypes';
+import { placeScaffoldForSlug, isAssetGeotype } from '@local-hosting/trailmark/places';
 
 placeScaffoldForSlug('shopping_mall');
 isAssetGeotype('stop_sign'); // true — point assets have no place scaffold
